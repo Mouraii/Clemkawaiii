@@ -87,6 +87,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 #gal header button,.card{font:400 14px/1.3 "JetBrains Mono",ui-monospace,monospace;color:var(--pink);background:transparent;border:1px solid rgba(255,77,154,.45);border-radius:2px;cursor:pointer}
 #gal header button{min-height:44px;padding:0 14px}
 #gal header button:focus-visible,.card:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.mega{max-width:1240px;margin:0 auto 22px;border:1px solid rgba(255,77,154,.45);background:#07040a}
+.mega canvas{display:block;width:100%;height:clamp(320px,62vh,620px)}
+.megaTxt{padding:10px 12px;color:var(--soft);font-size:14px;border-top:1px solid rgba(255,77,154,.2)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;max-width:1240px;margin:0 auto}
 .card{display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:left;overflow:hidden;background:#07040a}
 .card:hover:not(:disabled){border-color:var(--pink);background:#0d0610}
@@ -108,6 +111,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 <section id="gal" hidden aria-label="Tous les bouquets">
 <header><div><div class="cmd">$ ls ./bouquets</div><h2>Tous les bouquets</h2><div class="count" id="galCount"></div></div>
 <button id="galClose" type="button">[ retour ]</button></header>
+<div class="mega"><canvas id="megaCv"></canvas><div class="megaTxt" id="megaTxt"></div></div>
 <div class="grid" id="galGrid"></div>
 </section>
 <div id="err" hidden style="position:fixed;left:12px;right:12px;bottom:70px;padding:10px 12px;background:#2a0612;border:1px solid #ff4d9a;color:#ffd6ea;font:13px/1.4 ui-monospace,monospace;z-index:9"></div>
@@ -221,45 +225,62 @@ const now0=new Date(),today=new Date(now0.getFullYear(),now0.getMonth(),now0.get
 let unlocked=clamp(Math.round((today-dayDate(0))/864e5),0,DAYS.length-1),day=unlocked;
 const hm=/^#jour-(\d+)$/.exec(location.hash);if(hm){unlocked=DAYS.length-1;day=clamp(+hm[1]-1,0,DAYS.length-1)}
 let DAY=DAYS[day];
+/* une tête de fleur (fleur seule, ombelle ou grappe) d'une espèce donnée */
+const headR=q=>q.umb?q.umb.r+q.L*1.1:q.rac?q.rac.len*.55:q.L*(/turk|bell|fritbell|spider|flame/.test(q.form)?.95:.8);
+function makeHead(q,key,pos,d,w){
+  const jx=rr(-.15,.15),jz=rr(-.15,.15),face=w.bud||q.umb||q.rac?'up':q.face;
+  const axis=norm(face==='down'?[d[0]*.8+jx,-.6+rr(-.15,.1),d[2]*.8+jz]:face==='side'?[d[0]+jx,d[1]*.35+rr(0,.2),d[2]+jz]:[d[0]+jx,d[1]+rr(-.05,.2),d[2]+jz]);
+  const h={...w,k:key,pos,axis,uv:basis(axis),rot:rr(0,TAU),seed:rr(0,TAU),fl:[]};
+  const mkF=(p,a,s)=>({pos:p,axis:a,uv:basis(a),rot:rr(0,TAU),L:q.L*s*rr(.92,1.08),W:q.W*s,sc:s});
+  if(w.bud)h.fl.push(mkF(pos,axis,1));
+  else if(q.umb){
+    const{m,spread,r}=q.umb,[U,V]=h.uv;
+    for(let j=0;j<m;j++){
+      const ph=j/m*TAU+rr(-.2,.2),sp=spread*rr(.6,1.05),c=Math.cos(ph),s=Math.sin(ph),cs=Math.cos(sp),sn=Math.sin(sp);
+      const dd=norm([axis[0]*cs+(U[0]*c+V[0]*s)*sn,axis[1]*cs+(U[1]*c+V[1]*s)*sn,axis[2]*cs+(U[2]*c+V[2]*s)*sn]);
+      h.fl.push({...mkF([pos[0]+dd[0]*r,pos[1]+dd[1]*r,pos[2]+dd[2]*r],dd,rr(.88,1.05)),ped:1});
+    }
+  }else if(q.rac){
+    const{m,len}=q.rac,out=norm([axis[0],0,axis[2]]);h.path=[];
+    const at=t=>[pos[0]+axis[0]*len*t*.7+out[0]*len*t*.4,pos[1]+axis[1]*len*t*.7-len*.55*t*t,pos[2]+axis[2]*len*t*.7+out[2]*len*t*.4];
+    for(let j=0;j<=16;j++)h.path.push(at(j/16));
+    for(let j=0;j<m;j++){const t=(j+1)/(m+.5),p=at(t),dd=norm([out[0]*.25+rr(-.1,.1),-1,out[2]*.25+rr(-.1,.1)]);
+      h.fl.push({...mkF([p[0]+dd[0]*.025,p[1]+dd[1]*.025,p[2]+dd[2]*.025],dd,1-.4*t),ped:1,from:p})}
+  }else h.fl.push(mkF(pos,axis,1));
+  return h;
+}
+/* place des têtes sur le dôme sans qu'elles se chevauchent trop */
+function sample(placed,R,rad,bud){
+  let f=.85,pos,d;
+  for(let a=0;a<500;a++){
+    if(a&&a%100===0)f*=.9;
+    const s=rr(Math.sin(.24),Math.sin(1.5)),c=Math.sqrt(1-s*s),az=rr(0,TAU);
+    d=[c*Math.cos(az),s,c*Math.sin(az)];
+    const k=rad*rr(.92,1.12)*(bud?1.18:1);pos=[C[0]+d[0]*k,C[1]+d[1]*k,C[2]+d[2]*k];
+    if(placed.every(p=>Math.hypot(pos[0]-p.pos[0],pos[1]-p.pos[1],pos[2]-p.pos[2])>=f*(R+p.R)))break;
+  }
+  return[pos,d];
+}
 function placeFlowers(){
   const q=SP[DAY.k];
-  seed=11+day*7;const want=[];
-  const R0=q.umb?q.umb.r+q.L*1.1:q.rac?q.rac.len*.55:q.L*(/turk|bell|fritbell|spider|flame/.test(q.form)?.95:.8);
+  seed=11+day*7;const want=[],R0=headR(q);
   for(let i=0;i<q.n;i++)want.push({bud:0,R:R0});
   for(let i=0;i<6;i++)want.push({bud:1,R:.08});
   const placed=[];
-  for(const w of want){
-    let f=.85,pos,d;
-    for(let a=0;a<500;a++){
-      if(a&&a%100===0)f*=.9;
-      const s=rr(Math.sin(.24),Math.sin(1.5)),c=Math.sqrt(1-s*s),az=rr(0,TAU);
-      d=[c*Math.cos(az),s,c*Math.sin(az)];
-      const k=.5*rr(.92,1.12)*(w.bud?1.18:1);pos=[C[0]+d[0]*k,C[1]+d[1]*k,C[2]+d[2]*k];
-      if(placed.every(p=>Math.hypot(pos[0]-p.pos[0],pos[1]-p.pos[1],pos[2]-p.pos[2])>=f*(w.R+p.R)))break;
-    }
-    const jx=rr(-.15,.15),jz=rr(-.15,.15),face=w.bud||q.umb||q.rac?'up':q.face;
-    const axis=norm(face==='down'?[d[0]*.8+jx,-.6+rr(-.15,.1),d[2]*.8+jz]:face==='side'?[d[0]+jx,d[1]*.35+rr(0,.2),d[2]+jz]:[d[0]+jx,d[1]+rr(-.05,.2),d[2]+jz]);
-    const h={...w,pos,axis,uv:basis(axis),rot:rr(0,TAU),seed:rr(0,TAU),fl:[]};
-    const mkF=(p,a,s)=>({pos:p,axis:a,uv:basis(a),rot:rr(0,TAU),L:q.L*s*rr(.92,1.08),W:q.W*s,sc:s});
-    if(w.bud)h.fl.push(mkF(pos,axis,1));
-    else if(q.umb){
-      const{m,spread,r}=q.umb,[U,V]=h.uv;
-      for(let j=0;j<m;j++){
-        const ph=j/m*TAU+rr(-.2,.2),sp=spread*rr(.6,1.05),c=Math.cos(ph),s=Math.sin(ph),cs=Math.cos(sp),sn=Math.sin(sp);
-        const dd=norm([axis[0]*cs+(U[0]*c+V[0]*s)*sn,axis[1]*cs+(U[1]*c+V[1]*s)*sn,axis[2]*cs+(U[2]*c+V[2]*s)*sn]);
-        h.fl.push({...mkF([pos[0]+dd[0]*r,pos[1]+dd[1]*r,pos[2]+dd[2]*r],dd,rr(.88,1.05)),ped:1});
-      }
-    }else if(q.rac){
-      const{m,len}=q.rac,out=norm([axis[0],0,axis[2]]);h.path=[];
-      const at=t=>[pos[0]+axis[0]*len*t*.7+out[0]*len*t*.4,pos[1]+axis[1]*len*t*.7-len*.55*t*t,pos[2]+axis[2]*len*t*.7+out[2]*len*t*.4];
-      for(let j=0;j<=16;j++)h.path.push(at(j/16));
-      for(let j=0;j<m;j++){const t=(j+1)/(m+.5),p=at(t),dd=norm([out[0]*.25+rr(-.1,.1),-1,out[2]*.25+rr(-.1,.1)]);
-        h.fl.push({...mkF([p[0]+dd[0]*.025,p[1]+dd[1]*.025,p[2]+dd[2]*.025],dd,1-.4*t),ped:1,from:p})}
-    }else h.fl.push(mkF(pos,axis,1));
-    placed.push(h);
-  }
+  for(const w of want){const[pos,d]=sample(placed,w.R,.5,w.bud);placed.push(makeHead(q,DAY.k,pos,d,w))}
   placed.sort((a,b)=>a.pos[1]-b.pos[1]).forEach((p,i)=>{p.delay=1.7+i*.13+rr(0,.1);p.id=i});
   FL=placed;
+}
+/* le grand bouquet : chaque jour a ses places fixes, seules celles des jours débloqués sont remplies */
+function placeMega(nDays){
+  seed=4242;const slots=[];
+  DAYS.forEach((dd,i)=>{const q=SP[dd.k],per=q.umb||q.rac?3:4;for(let j=0;j<per;j++)slots.push({bud:0,day:i,R:headR(q)*.85})});
+  for(let i=0;i<12;i++)slots.push({bud:1,day:i%DAYS.length,R:.08});
+  for(let i=slots.length-1;i>0;i--){const j=rnd()*(i+1)|0;[slots[i],slots[j]]=[slots[j],slots[i]]}
+  const placed=[],out=[];
+  for(const w of slots){const key=DAYS[w.day].k,[pos,d]=sample(placed,w.R,.6,w.bud),h=makeHead(SP[key],key,pos,d,w);placed.push(h);if(w.day<nDays)out.push(h)}
+  out.forEach((p,i)=>{p.delay=0;p.id=i});
+  FL=out;
 }
 
 let K=1,ST=null,BABY=[],ORB=[];
@@ -426,8 +447,9 @@ function drawFl(s,o,sz,hid,q,F,k,NU,NV,n){
 const DY=new PB(30000);
 function genDynamic(){
   DY.n=0;const n=v=>Math.max(3,Math.round(v*K));
-  const NU=n(22),NV=n(9),q=SP[DAY.k],F=FORMS[q.form],k=DAY.k;
+  const NU=n(22),NV=n(9);
   for(const f of FL){
+    const k=f.k||DAY.k,q=SP[k],F=FORMS[q.form];
     const g=RM?1:clamp((T-f.delay)/1.4);if(g<=0)continue;
     const sz=eOut(g*2.2),A=f.axis,[U,V]=f.uv,P0=f.pos;
     if(f.bud){
@@ -633,28 +655,30 @@ document.getElementById('replay').addEventListener('click',()=>{
   T=RM?14:0;mi=0;mt0=3.6;prev.fill(0);burstP.length=0;rings.length=0;msgEl.classList.toggle('on',RM);
   if(RM){update(0);draw()}
 });
-addEventListener('resize',()=>{layout();if(RM&&!galOpen){update(0);draw()}if(galOpen)[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');c.width=0;if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
+addEventListener('resize',()=>{layout();if(RM&&!galOpen){update(0);draw()}if(galOpen){megaCv.width=0;if(RM)renderThumb(-1,megaCv,0)}if(galOpen)[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');c.width=0;if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
 
 /* ---------- galerie : tous les bouquets ensemble ---------- */
 const gal=document.getElementById('gal'),gGrid=document.getElementById('galGrid');
-let galOpen=false,galI=0,galT0=0;const sceneCache={};let tz=null,tc=null,tl=null;
+const megaCv=document.getElementById('megaCv');let galOpen=false,galI=0,galT0=0,galTickN=0;const sceneCache={};let tz=null,tc=null,tl=null;
 function sceneFor(i,kk){
   const key=i+'_'+kk;if(sceneCache[key])return sceneCache[key];
   const sv={day,DAY,FL,ST,BABY,ORB,K};
-  day=i;DAY=DAYS[i];K=kk;placeFlowers();buildStatic();
+  day=i<0?unlocked:i;DAY=DAYS[day];K=kk;if(i<0)placeMega(unlocked+1);else placeFlowers();buildStatic();
   const sc={FL,ST,BABY,ORB};
   ({day,DAY,FL,ST,BABY,ORB,K}=sv);
   return sceneCache[key]=sc;
 }
 function renderThumb(i,el,time){
+  /* i = -1 : le grand bouquet */
+  const big=i<0;
   const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
   if(el.width!==Math.round(w*DPR)){el.width=Math.round(w*DPR);el.height=Math.round(h*DPR)}
   const A=A2,sv={cw,ch,cols,rows,S,cx,cy,zb,chr,clr,FL,ST,BABY,ORB,DAY,day,K,T,ang,tilt};
-  cw=A.cw;ch=A.ch;cols=Math.ceil(w/cw);rows=Math.ceil(h/ch);S=Math.min(h/2.05,w/1.8);cx=w/2;cy=(h-1.95*S)/2+1.04*S;
+  cw=A.cw;ch=A.ch;cols=Math.ceil(w/cw);rows=Math.ceil(h/ch);S=big?Math.min(h/1.9,w/2.0):Math.min(h/2.05,w/1.8);cx=w/2;cy=big?(h-1.95*S)/2+1.12*S:(h-1.95*S)/2+1.04*S;
   const N=cols*rows;if(!tz||tz.length<N){tz=new Float32Array(N);tc=new Uint8Array(N);tl=new Uint16Array(N)}
   zb=tz;chr=tc;clr=tl;
   const kk=Math.round(clamp(S/ch/30,.5,1.25)*4)/4,sc=sceneFor(i,kk);
-  FL=sc.FL;ST=sc.ST;BABY=sc.BABY;ORB=sc.ORB;DAY=DAYS[i];day=i;K=kk;T=14+time;ang=time*.35+i*.45;tilt=.3;
+  FL=sc.FL;ST=sc.ST;BABY=sc.BABY;ORB=sc.ORB;day=big?unlocked:i;DAY=DAYS[day];K=kk;T=14+time;ang=time*(big?.22:.35)+i*.45;tilt=big?.26:.3;
   genDynamic();zb.fill(-1e9,0,N);chr.fill(0,0,N);project(ST);project(DY);
   const c2=el.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.fillStyle='#07040a';c2.fillRect(0,0,el.width,el.height);
   const gw=A.gw,gh=A.gh,ac=A.cols,X=cw*DPR,Y=ch*DPR;
@@ -676,8 +700,9 @@ function openGal(){
     b.querySelector('.l').textContent=lk?'à découvrir le '+fmt(dayDate(i)):DAYS[i].l;
     b.setAttribute('aria-label','Jour '+n+', '+(lk?'à découvrir le '+fmt(dayDate(i)):DAYS[i].n))});
   document.getElementById('galCount').textContent=`${unlocked+1} sur ${DAYS.length} débloqués`;
+  document.getElementById('megaTxt').textContent=unlocked+1>=DAYS.length?`Le grand bouquet · les ${DAYS.length} espèces sont réunies`:`Le grand bouquet · ${unlocked+1} espèce${unlocked?'s':''} sur ${DAYS.length}, il se complète chaque jour`;
   gal.hidden=false;galOpen=true;galI=0;galT0=performance.now();gal.scrollTop=0;
-  requestAnimationFrame(()=>{[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
+  requestAnimationFrame(()=>{if(RM)renderThumb(-1,megaCv,0);[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
   document.getElementById('galClose').focus();
   if(RM)return;
 }
@@ -685,6 +710,7 @@ function closeGal(){galOpen=false;gal.hidden=true;last=0;if(RM){update(0);draw()
 function galTick(now){
   const cards=[...gGrid.children].filter((b,i)=>i<=unlocked),t0=performance.now(),vh=innerHeight;if(!cards.length)return;
   let done=0;
+  if((galTickN++&1)===0){const rc=megaCv.getBoundingClientRect();if(rc.bottom>0&&rc.top<vh)renderThumb(-1,megaCv,(now-galT0)/1000)}
   while(done<cards.length&&performance.now()-t0<9){
     const b=cards[galI%cards.length];galI++;done++;
     const rc=b.getBoundingClientRect();if(rc.bottom<0||rc.top>vh)continue;
