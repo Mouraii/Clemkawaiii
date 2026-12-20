@@ -78,6 +78,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 .days button[aria-current=true]{background:var(--pink);color:#050307;border-color:var(--pink)}
 .days button:disabled{opacity:.3;cursor:not-allowed}
 #replay,#parkBtn,#galBtn{flex:none;white-space:nowrap}
+@media (max-width:640px){.ctl{flex-wrap:wrap;justify-content:center;row-gap:8px;left:10px;right:10px}.days{flex:1 1 100%;order:-1}.ctl button{padding:0 11px}}
+@media (max-width:400px){.ctl button{padding:0 8px;font-size:13px}.ctl{gap:6px}}
 .ctl button{font:400 14px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--pink);background:rgba(5,3,7,.75);border:1px solid rgba(255,77,154,.45);border-radius:2px;min-height:44px;padding:0 14px;cursor:pointer}
 .ctl button:hover{background:rgba(255,77,154,.14);border-color:var(--pink);color:#fff}
 .ctl button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
@@ -751,7 +753,7 @@ function layout(){
   cols=Math.ceil(W/cw);rows=Math.ceil(H/ch);
   resetAtlas();
   let ax,ay,aw,ah;
-  if(W>H*1.05){ax=W*.38;ay=10;aw=W*.62;ah=H-78}else{ax=0;ay=H*.31;aw=W;ah=H*.69-68}
+  if(W>H*1.05){ax=W*.38;ay=10;aw=W*.62;ah=H-78}else{ax=0;ay=H*.31;aw=W;ah=H*.69-(W<=640?122:68)}
   S=Math.min(ah/1.95,aw/1.8);cx=ax+aw/2;cy=ay+(ah-1.9*S)/2+1.02*S;
   const nk=Math.round(clamp(S/ch/30,.6,1.8)*4)/4;
   if(nk!==K||!ST){K=nk;buildStatic()}
