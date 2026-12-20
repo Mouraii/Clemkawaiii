@@ -88,7 +88,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 #gal header button{min-height:44px;padding:0 14px}
 #gal header button:focus-visible,.card:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 .mega{max-width:1240px;margin:0 auto 22px;border:1px solid rgba(255,77,154,.45);background:#07040a}
-.mega canvas{display:block;width:100%;height:clamp(320px,62vh,620px)}
+.mega canvas{display:block;width:100%;height:clamp(340px,min(80vh,105vw),860px)}
 .megaTxt{padding:10px 12px;color:var(--soft);font-size:14px;border-top:1px solid rgba(255,77,154,.2)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;max-width:1240px;margin:0 auto}
 .card{display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:left;overflow:hidden;background:#07040a}
@@ -271,23 +271,12 @@ function placeFlowers(){
   placed.sort((a,b)=>a.pos[1]-b.pos[1]).forEach((p,i)=>{p.delay=1.7+i*.13+rr(0,.1);p.id=i});
   FL=placed;
 }
-/* le grand bouquet : chaque jour a ses places fixes, seules celles des jours débloqués sont remplies */
-function placeMega(nDays){
-  seed=4242;const slots=[];
-  DAYS.forEach((dd,i)=>{const q=SP[dd.k],per=q.umb||q.rac?3:4;for(let j=0;j<per;j++)slots.push({bud:0,day:i,R:headR(q)*.85})});
-  for(let i=0;i<12;i++)slots.push({bud:1,day:i%DAYS.length,R:.08});
-  for(let i=slots.length-1;i>0;i--){const j=rnd()*(i+1)|0;[slots[i],slots[j]]=[slots[j],slots[i]]}
-  const placed=[],out=[];
-  for(const w of slots){const key=DAYS[w.day].k,[pos,d]=sample(placed,w.R,.6,w.bud),h=makeHead(SP[key],key,pos,d,w);placed.push(h);if(w.day<nDays)out.push(h)}
-  out.forEach((p,i)=>{p.delay=0;p.id=i});
-  FL=out;
-}
 
 let K=1,ST=null,BABY=[],ORB=[];
-function buildStatic(){
+function buildStatic(wrapOnly){
   seed=21;const B=new PB(60000),n=v=>Math.max(3,Math.round(v*K));
   /* feuillage sombre au cœur du bouquet, pour boucher les trous */
-  for(let i=0;i<n(1500);i++){
+  for(let i=0;i<(wrapOnly?0:n(1500));i++){
     const v=norm([rr(-1,1),rr(-.2,1),rr(-1,1)]),r=.34*rr(.85,1);
     B.push(C[0]+v[0]*r,C[1]+v[1]*r,C[2]+v[2]*r,...v,'core',rr(-.1,.1),0,0,1,1.2);
   }
@@ -497,15 +486,19 @@ function layout(){
 }
 
 function plot(c,r,z,ch_,colr){if(c<0||r<0||c>=cols||r>=rows)return;const k=r*cols+c;if(z<=zb[k])return;zb[k]=z;chr[k]=CI[ch_];clr[k]=colr}
-function project(B){
-  const d=B.d,n=B.n,ca=Math.cos(ang),sa=Math.sin(ang),ct=Math.cos(tilt),st=Math.sin(tilt),RN=RAMP.length;
+function project(B,M){
+  /* M (facultatif) : rotation m, échelle s et translation t appliquées avant la caméra (pour le bouquet de bouquets) */
+  const d=B.d,n=B.n,ca=Math.cos(ang),sa=Math.sin(ang),ct=Math.cos(tilt),st=Math.sin(tilt),RN=RAMP.length,m=M&&M.m;
   for(let p=0;p<n;p++){
     const o=p*12;if(d[o+11]>T)continue;
-    const x=d[o],z=d[o+2],xr=x*ca-z*sa,zr=x*sa+z*ca,yp=d[o+1]-PIV,yt=yp*ct-zr*st,zt=yp*st+zr*ct,f=DIST/(DIST-zt);
+    let x=d[o],y=d[o+1],z=d[o+2],nx=d[o+3],ny=d[o+4],nz=d[o+5];
+    if(m){const X=m[0]*x+m[1]*y+m[2]*z,Y=m[3]*x+m[4]*y+m[5]*z,Z=m[6]*x+m[7]*y+m[8]*z;x=X*M.s+M.t[0];y=Y*M.s+M.t[1];z=Z*M.s+M.t[2];
+      const a=m[0]*nx+m[1]*ny+m[2]*nz,b=m[3]*nx+m[4]*ny+m[5]*nz;nz=m[6]*nx+m[7]*ny+m[8]*nz;nx=a;ny=b}
+    const xr=x*ca-z*sa,zr=x*sa+z*ca,yp=y-PIV,yt=yp*ct-zr*st,zt=yp*st+zr*ct,f=DIST/(DIST-zt);
     const c=Math.floor((cx+xr*f*S)/cw),r=Math.floor((cy-yt*f*S)/ch);
     if(c<0||r<0||c>=cols||r>=rows)continue;
     const k=r*cols+c,zz=zt+d[o+9];if(zz<=zb[k])continue;
-    const nx=d[o+3],nz=d[o+5],nxr=nx*ca-nz*sa,nzr=nx*sa+nz*ca,nyt=d[o+4]*ct-nzr*st,nzt=d[o+4]*st+nzr*ct;
+    const nxr=nx*ca-nz*sa,nzr=nx*sa+nz*ca,nyt=ny*ct-nzr*st,nzt=ny*st+nzr*ct;
     let dot=nxr*LX+nyt*LY+nzt*LZ;if(dot<0)dot=d[o+10]?-dot*.55:0;
     let b=AMB+.7*dot+d[o+7];b=b<0?0:b>.999?.999:b;
     const pid=d[o+6];zb[k]=zz;chr[k]=d[o+8]||1+(b*RN|0);clr[k]=PO[pid]+(b*PLEN[pid]|0);
@@ -663,23 +656,65 @@ const megaCv=document.getElementById('megaCv');let galOpen=false,galI=0,galT0=0,
 function sceneFor(i,kk){
   const key=i+'_'+kk;if(sceneCache[key])return sceneCache[key];
   const sv={day,DAY,FL,ST,BABY,ORB,K};
-  day=i<0?unlocked:i;DAY=DAYS[day];K=kk;if(i<0)placeMega(unlocked+1);else placeFlowers();buildStatic();
+  day=i;DAY=DAYS[day];K=kk;placeFlowers();buildStatic();
   const sc={FL,ST,BABY,ORB};
   ({day,DAY,FL,ST,BABY,ORB,K}=sv);
   return sceneCache[key]=sc;
 }
+/* bouquet de bouquets : chaque petit bouquet du jour, complet, posé dans un grand cornet */
+const miniCache={};let wrapCache=null;
+function miniFor(i){
+  if(miniCache[i])return miniCache[i];
+  const sv={day,DAY,FL,ST,BABY,ORB,K,T};
+  day=i;DAY=DAYS[i];K=.45;placeFlowers();buildStatic();BABY=[];ORB=[];T=14;genDynamic();
+  const r={st:ST,dy:{d:DY.d.slice(0,DY.n*12),n:DY.n}};
+  ({day,DAY,FL,ST,BABY,ORB,K,T}=sv);
+  return miniCache[i]=r;
+}
+function wrapFor(){
+  if(wrapCache)return wrapCache;
+  const sv={FL,ST,BABY,ORB,K};FL=[];K=.9;buildStatic(true);
+  wrapCache={st:ST,M:{m:[1,0,0,0,1,0,0,0,1],s:1.1,t:[0,-.85,0]}};
+  ({FL,ST,BABY,ORB,K}=sv);return wrapCache;
+}
+const SLOTS=(()=>{const a=[{t:0,az:0}];for(let j=0;j<5;j++)a.push({t:.62,az:j*TAU/5+.3});for(let j=0;j<8;j++)a.push({t:1.1,az:j*TAU/8});return a})();
+const mul3=(A,B)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]);return r};
+const Ry=a=>[Math.cos(a),0,Math.sin(a),0,1,0,-Math.sin(a),0,Math.cos(a)],Rz=a=>[Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a),0,0,0,1];
+const slotM=SLOTS.map((sl,i)=>{
+  const m=mul3(Ry(sl.az),mul3(Rz(-sl.t),Ry(i*1.3))),s=.48,aL=[0,-.6,0],sp=sl.t*.2,aW=[Math.cos(sl.az)*sp,-.75+sl.t*.06,-Math.sin(sl.az)*sp];
+  return{m,s,t:[aW[0]-s*(m[0]*aL[0]+m[1]*aL[1]+m[2]*aL[2]),aW[1]-s*(m[3]*aL[0]+m[4]*aL[1]+m[5]*aL[2]),aW[2]-s*(m[6]*aL[0]+m[7]*aL[1]+m[8]*aL[2])]};
+});
+/* cadrage du bouquet de bouquets, calculé une fois sur les 14 places pour que la composition ne bouge pas d'un jour à l'autre */
+let megaFitC=null;
+function megaFit(){
+  if(megaFitC)return megaFitC;
+  let y0=1e9,y1=-1e9,r2=0;
+  const acc=(B,M)=>{const d=B.d,m=M.m;for(let p=0;p<B.n;p+=2){const o=p*12,x=d[o],y=d[o+1],z=d[o+2];
+    const X=(m[0]*x+m[1]*y+m[2]*z)*M.s+M.t[0],Y=(m[3]*x+m[4]*y+m[5]*z)*M.s+M.t[1],Z=(m[6]*x+m[7]*y+m[8]*z)*M.s+M.t[2];
+    if(Y<y0)y0=Y;if(Y>y1)y1=Y;if(X*X+Z*Z>r2)r2=X*X+Z*Z}};
+  const wr=wrapFor();acc(wr.st,wr.M);
+  for(let j=0;j<SLOTS.length&&j<DAYS.length;j++){const mn=miniFor(j);acc(mn.st,slotM[j]);acc(mn.dy,slotM[j])}
+  return megaFitC={y0,y1,r:Math.sqrt(r2)};
+}
 function renderThumb(i,el,time){
-  /* i = -1 : le grand bouquet */
+  /* i = -1 : le bouquet de bouquets */
   const big=i<0;
   const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
   if(el.width!==Math.round(w*DPR)){el.width=Math.round(w*DPR);el.height=Math.round(h*DPR)}
   const A=A2,sv={cw,ch,cols,rows,S,cx,cy,zb,chr,clr,FL,ST,BABY,ORB,DAY,day,K,T,ang,tilt};
-  cw=A.cw;ch=A.ch;cols=Math.ceil(w/cw);rows=Math.ceil(h/ch);S=big?Math.min(h/1.9,w/2.0):Math.min(h/2.05,w/1.8);cx=w/2;cy=big?(h-1.95*S)/2+1.12*S:(h-1.95*S)/2+1.04*S;
+  cw=A.cw;ch=A.ch;cols=Math.ceil(w/cw);rows=Math.ceil(h/ch);cx=w/2;
+  if(big){const fb=megaFit();S=Math.min(h*.86/(fb.y1-fb.y0),w*.9/(2*fb.r));cy=h/2+((fb.y0+fb.y1)/2-PIV)*S}else{S=Math.min(h/2.05,w/1.8);cy=(h-1.95*S)/2+1.04*S}
   const N=cols*rows;if(!tz||tz.length<N){tz=new Float32Array(N);tc=new Uint8Array(N);tl=new Uint16Array(N)}
-  zb=tz;chr=tc;clr=tl;
-  const kk=Math.round(clamp(S/ch/30,.5,1.25)*4)/4,sc=sceneFor(i,kk);
-  FL=sc.FL;ST=sc.ST;BABY=sc.BABY;ORB=sc.ORB;day=big?unlocked:i;DAY=DAYS[day];K=kk;T=14+time;ang=time*(big?.22:.35)+i*.45;tilt=big?.26:.3;
-  genDynamic();zb.fill(-1e9,0,N);chr.fill(0,0,N);project(ST);project(DY);
+  zb=tz;chr=tc;clr=tl;zb.fill(-1e9,0,N);chr.fill(0,0,N);T=14+time;
+  if(big){
+    ang=time*.22;tilt=.28;
+    const wr=wrapFor();project(wr.st,wr.M);
+    for(let j=0;j<=unlocked&&j<SLOTS.length;j++){const mn=miniFor(j);project(mn.st,slotM[j]);project(mn.dy,slotM[j])}
+  }else{
+    const kk=Math.round(clamp(S/ch/30,.5,1.25)*4)/4,sc=sceneFor(i,kk);
+    FL=sc.FL;ST=sc.ST;BABY=sc.BABY;ORB=sc.ORB;day=i;DAY=DAYS[i];K=kk;ang=time*.35+i*.45;tilt=.3;
+    genDynamic();project(ST);project(DY);
+  }
   const c2=el.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.fillStyle='#07040a';c2.fillRect(0,0,el.width,el.height);
   const gw=A.gw,gh=A.gh,ac=A.cols,X=cw*DPR,Y=ch*DPR;
   for(let k=0;k<N;k++){const ci=chr[k];if(!ci)continue;const r=(k/cols)|0,c=k-r*cols,sl=glyphA(A,ci,clr[k]);
@@ -700,7 +735,7 @@ function openGal(){
     b.querySelector('.l').textContent=lk?'à découvrir le '+fmt(dayDate(i)):DAYS[i].l;
     b.setAttribute('aria-label','Jour '+n+', '+(lk?'à découvrir le '+fmt(dayDate(i)):DAYS[i].n))});
   document.getElementById('galCount').textContent=`${unlocked+1} sur ${DAYS.length} débloqués`;
-  document.getElementById('megaTxt').textContent=unlocked+1>=DAYS.length?`Le grand bouquet · les ${DAYS.length} espèces sont réunies`:`Le grand bouquet · ${unlocked+1} espèce${unlocked?'s':''} sur ${DAYS.length}, il se complète chaque jour`;
+  document.getElementById('megaTxt').textContent=unlocked+1>=DAYS.length?`Le bouquet de bouquets · les ${DAYS.length} bouquets sont réunis`:`Le bouquet de bouquets · ${unlocked+1} bouquet${unlocked?'s':''} sur ${DAYS.length}, il se complète chaque jour`;
   gal.hidden=false;galOpen=true;galI=0;galT0=performance.now();gal.scrollTop=0;
   requestAnimationFrame(()=>{if(RM)renderThumb(-1,megaCv,0);[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
   document.getElementById('galClose').focus();
