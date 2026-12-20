@@ -30,12 +30,13 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 .msg small{display:block;color:var(--dim);font-size:13px}
 .sp{margin-top:.7em;color:var(--pink);font-size:15px}
 .sp i{color:var(--dim)}
+.pet{margin-top:.5em;color:#ff9cc4;font-size:14px}
 .fact{margin-top:.3em;color:var(--soft);font-size:13px;line-height:1.5;max-width:46ch;opacity:.85}
 @media (min-aspect-ratio:21/20){
 .msg{right:auto;top:50%;transform:translateY(-50%);width:40%;padding:0 0 0 max(6vw,24px);text-align:left}
 .msg p,.fact{margin-left:0}
 }
-@media (max-aspect-ratio:21/20){.msg p{min-height:4.3em;font-size:clamp(16px,4.4vw,22px)}.fact{margin-inline:auto}.msg small{display:none}}
+@media (max-aspect-ratio:21/20){.pet{margin-top:.2em}.msg p{min-height:4.3em;font-size:clamp(16px,4.4vw,22px)}.fact{margin-inline:auto}.msg small{display:none}}
 </style>
 <canvas id="c" aria-label="Un bouquet de lys roses en 3D dessiné en caractères"></canvas>
 <div class="crt"></div>
@@ -44,6 +45,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 <p id="line" aria-live="polite"></p>
 <div class="sp" id="sp"></div>
 <div class="fact" id="fact"></div>
+<div class="pet" id="pet"></div>
 <small>glisse pour le faire tourner · touche pour des cœurs</small>
 </div>
 <ul id="msgs" hidden>
@@ -53,20 +55,20 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 <li>Elles tiendront jusqu'à ce qu'on se revoie. Et même après.</li>
 </ul>
 <ol id="days" hidden>
-<li data-k="stargazer" data-n="Lys Stargazer" data-l="Lilium 'Stargazer'">Créé en Californie en 1974 par Leslie Woodriff. Ses fleurs regardent vers le ciel, d'où son nom.</li>
-<li data-k="lycoris" data-n="Lys araignée rouge" data-l="Lycoris radiata">Higanbana, la « fleur de l'équinoxe » au Japon. Ses fleurs rouges aux pétales enroulés et aux étamines immenses jaillissent de tiges nues, avant même les feuilles.</li>
-<li data-k="calla" data-n="Calla" data-l="Zantedeschia aethiopica">Ni lys ni arum : sa « fleur » est une grande bractée blanche enroulée autour d'un épi jaune qui porte les vraies fleurs, minuscules.</li>
-<li data-k="martagon" data-n="Lys martagon" data-l="Lilium martagon">Le lys turban d'Europe et d'Asie : fleurs rose pourpre tachetées, pétales enroulés vers l'arrière, jusqu'à 50 fleurs sur une tige.</li>
-<li data-k="gloriosa" data-n="Lys de feu" data-l="Gloriosa superba">Fleur nationale du Zimbabwe. Ses six pétales ondulés se retournent vers le haut comme des flammes.</li>
-<li data-k="muguet" data-n="Muguet" data-l="Convallaria majalis">Le « lys des vallées » : des clochettes blanches parfumées, toutes alignées du même côté. On l'offre le 1er mai pour porter bonheur.</li>
-<li data-k="regale" data-n="Lys royal" data-l="Lilium regale">Blanc à gorge jaune, teinté de pourpre à l'extérieur. Ernest Wilson l'a rapporté du Sichuan et a failli y laisser la vie dans un éboulement.</li>
-<li data-k="agapanthus" data-n="Lys du Nil" data-l="Agapanthus">Il ne vient pas du Nil mais d'Afrique australe. Chaque boule bleue réunit de 20 à 100 fleurs, et son nom grec veut dire « fleur d'amour ».</li>
-<li data-k="meleagris" data-n="Fritillaire pintade" data-l="Fritillaria meleagris">Le lys damier : son nom vient de fritillus, le cornet à dés des Romains, à cause du quadrillage de ses clochettes.</li>
-<li data-k="lancifolium" data-n="Lys tigré" data-l="Lilium lancifolium">Orange tacheté de sombre comme un pelage de tigre. Il fabrique de petits bulbes noirs à l'aisselle de ses feuilles.</li>
-<li data-k="hymenocallis" data-n="Lys araignée blanc" data-l="Hymenocallis">Son nom grec signifie « belle membrane » : six pétales fins comme des pattes d'araignée, autour d'une collerette qui relie les étamines.</li>
-<li data-k="nerine" data-n="Lys de Guernesey" data-l="Nerine sarniensis">Venu du Cap, il pousse à Guernesey depuis plus de trois siècles, peut-être après un naufrage. Ses pétales scintillent comme saupoudrés d'or.</li>
-<li data-k="auratum" data-n="Lys doré du Japon" data-l="Lilium auratum">La reine des lys : des fleurs blanches immenses, jusqu'à 30 cm, rayées d'or et piquetées de cramoisi.</li>
-<li data-k="cardiocrinum" data-n="Lys géant de l'Himalaya" data-l="Cardiocrinum giganteum">Le plus grand de tous, jusqu'à 3,5 m. Il attend environ sept ans pour fleurir une seule fois. Gardé pour le jour des retrouvailles.</li>
+<li data-k="stargazer" data-a="pibble" data-n="Lys Stargazer" data-l="Lilium 'Stargazer'">Créé en Californie en 1974 par Leslie Woodriff. Ses fleurs regardent vers le ciel, d'où son nom.</li>
+<li data-k="lycoris" data-a="caneton" data-n="Lys araignée rouge" data-l="Lycoris radiata">Higanbana, la « fleur de l'équinoxe » au Japon. Ses fleurs rouges aux pétales enroulés et aux étamines immenses jaillissent de tiges nues, avant même les feuilles.</li>
+<li data-k="calla" data-a="hippo" data-n="Calla" data-l="Zantedeschia aethiopica">Ni lys ni arum : sa « fleur » est une grande bractée blanche enroulée autour d'un épi jaune qui porte les vraies fleurs, minuscules.</li>
+<li data-k="martagon" data-a="koala" data-n="Lys martagon" data-l="Lilium martagon">Le lys turban d'Europe et d'Asie : fleurs rose pourpre tachetées, pétales enroulés vers l'arrière, jusqu'à 50 fleurs sur une tige.</li>
+<li data-k="gloriosa" data-a="renard" data-n="Lys de feu" data-l="Gloriosa superba">Fleur nationale du Zimbabwe. Ses six pétales ondulés se retournent vers le haut comme des flammes.</li>
+<li data-k="muguet" data-a="lapin" data-n="Muguet" data-l="Convallaria majalis">Le « lys des vallées » : des clochettes blanches parfumées, toutes alignées du même côté. On l'offre le 1er mai pour porter bonheur.</li>
+<li data-k="regale" data-a="agneau" data-n="Lys royal" data-l="Lilium regale">Blanc à gorge jaune, teinté de pourpre à l'extérieur. Ernest Wilson l'a rapporté du Sichuan et a failli y laisser la vie dans un éboulement.</li>
+<li data-k="agapanthus" data-a="manchot" data-n="Lys du Nil" data-l="Agapanthus">Il ne vient pas du Nil mais d'Afrique australe. Chaque boule bleue réunit de 20 à 100 fleurs, et son nom grec veut dire « fleur d'amour ».</li>
+<li data-k="meleagris" data-a="panda" data-n="Fritillaire pintade" data-l="Fritillaria meleagris">Le lys damier : son nom vient de fritillus, le cornet à dés des Romains, à cause du quadrillage de ses clochettes.</li>
+<li data-k="lancifolium" data-a="chaton" data-n="Lys tigré" data-l="Lilium lancifolium">Orange tacheté de sombre comme un pelage de tigre. Il fabrique de petits bulbes noirs à l'aisselle de ses feuilles.</li>
+<li data-k="hymenocallis" data-a="phoque" data-n="Lys araignée blanc" data-l="Hymenocallis">Son nom grec signifie « belle membrane » : six pétales fins comme des pattes d'araignée, autour d'une collerette qui relie les étamines.</li>
+<li data-k="nerine" data-a="loutre" data-n="Lys de Guernesey" data-l="Nerine sarniensis">Venu du Cap, il pousse à Guernesey depuis plus de trois siècles, peut-être après un naufrage. Ses pétales scintillent comme saupoudrés d'or.</li>
+<li data-k="auratum" data-a="cochon" data-n="Lys doré du Japon" data-l="Lilium auratum">La reine des lys : des fleurs blanches immenses, jusqu'à 30 cm, rayées d'or et piquetées de cramoisi.</li>
+<li data-k="cardiocrinum" data-a="elephant" data-n="Lys géant de l'Himalaya" data-l="Cardiocrinum giganteum">Le plus grand de tous, jusqu'à 3,5 m. Il attend environ sept ans pour fleurir une seule fois. Gardé pour le jour des retrouvailles.</li>
 </ol>
 
 <style>
@@ -75,10 +77,27 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 .days button{flex:none;min-width:44px;padding:0 8px;scroll-snap-align:start}
 .days button[aria-current=true]{background:var(--pink);color:#050307;border-color:var(--pink)}
 .days button:disabled{opacity:.3;cursor:not-allowed}
-#replay{flex:none}
+#replay,#parkBtn,#galBtn{flex:none;white-space:nowrap}
 .ctl button{font:400 14px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--pink);background:rgba(5,3,7,.75);border:1px solid rgba(255,77,154,.45);border-radius:2px;min-height:44px;padding:0 14px;cursor:pointer}
 .ctl button:hover{background:rgba(255,77,154,.14);border-color:var(--pink);color:#fff}
 .ctl button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+#park{position:fixed;top:0;left:0;right:0;bottom:0;z-index:5;pointer-events:none}
+#park[hidden]{display:none}
+.pkTop{text-align:center;padding:clamp(14px,3vh,32px) 16px 0}
+.pkTop h2{margin:.1em 0 0;font-weight:300;font-size:clamp(28px,5vw,44px);line-height:1.05;color:var(--pink);text-shadow:0 0 16px rgba(255,45,140,.6)}
+.pkTop .count{color:var(--soft);font-size:14px;margin-top:.3em}
+.pkTip{min-height:1.5em;margin-top:.5em;color:#ffd6ea;font-size:15px;text-shadow:0 0 12px rgba(255,45,140,.5)}
+.pkChips{position:fixed;left:12px;right:12px;bottom:66px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+.pkChips button{pointer-events:auto;flex:none;font:400 13px/1 "JetBrains Mono",ui-monospace,monospace;color:#ffd6ea;background:rgba(5,3,7,.75);border:1px solid rgba(255,77,154,.3);border-radius:2px;min-height:36px;padding:0 10px;cursor:pointer}
+.pkChips button:hover{border-color:var(--pink);color:#fff}
+.pkChips button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.pkCtl{position:fixed;left:16px;right:16px;bottom:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pkCtl button{pointer-events:auto;font:400 14px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--pink);background:rgba(5,3,7,.75);border:1px solid rgba(255,77,154,.45);border-radius:2px;min-height:44px;padding:0 14px;cursor:pointer}
+.pkCtl{flex-wrap:nowrap}
+@media (max-width:520px){.pkCtl .w{display:none}.pkTop h2{font-size:30px}.pkTip{font-size:13px}}
+.pkCtl button:hover{background:rgba(255,77,154,.14);border-color:var(--pink);color:#fff}
+.pkCtl button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+body.pk .msg,body.pk .ctl{display:none}
 #gal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:6;background:#050307;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:clamp(16px,4vw,40px) max(16px,4vw) 40px}
 #gal[hidden]{display:none}
 #gal header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto 18px}
@@ -104,10 +123,16 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 <div class="ctl">
 <nav class="days" id="dayNav" aria-label="Bouquet du jour"></nav>
 <button id="anim" type="button" hidden>[ animer ]</button>
+<button id="parkBtn" type="button">[ parc ]</button>
 <button id="galBtn" type="button">[ galerie ]</button>
 <button id="replay" type="button">[ rejouer ]</button>
 </div>
 
+<section id="park" hidden aria-label="Le parc des bébés">
+<div class="pkTop"><div class="cmd">$ ./parc</div><h2>Le parc des bébés</h2><div class="count" id="pkCount"></div><div class="pkTip" id="pkTip" aria-live="polite"></div></div>
+<nav class="pkChips" id="pkChips" aria-label="Aller voir un bébé"></nav>
+<div class="pkCtl"><button id="pkFeed" type="button">[ nourrir<span class="w"> tout le monde</span> ]</button><button id="pkClose" type="button">[ retour ]</button></div>
+</section>
 <section id="gal" hidden aria-label="Tous les bouquets">
 <header><div><div class="cmd">$ ls ./bouquets</div><h2>Tous les bouquets</h2><div class="count" id="galCount"></div></div>
 <button id="galClose" type="button">[ retour ]</button></header>
@@ -197,10 +222,172 @@ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function ramp(st,n){const c=st.map(hx),o=[];for(let i=0;i<n;i++){const t=i/(n-1)*(c.length-1),j=Math.min(c.length-2,Math.floor(t)),f=t-j;o.push('#'+c[j].map((v,q)=>Math.round(v+(c[j+1][q]-v)*f).toString(16).padStart(2,'0')).join(''))}return o}
 PAL.antherY=['#4a3a04','#8a6a08','#d0a018','#ffd84a'];PAL.antherR=['#3a0404','#7a1010','#c02a1a','#ff5a3a'];PAL.antherP=['#1a0430','#3a0a6a','#6a2aa0','#a070e0'];
 for(const k in SP){const q=SP[k],r=(x,n)=>ramp(x||q.main,n);PAL[k]=r(q.main,12);PAL[k+'T']=ramp(q.thr||['#2c4210','#7f9e2a','#e6f08f'],5);PAL[k+'B']=r(q.band,6);PAL[k+'S']=ramp(q.spot||['#3d0419','#7a0a38'],3);PAL[k+'E']=r(q.edge,6);PAL[k+'C']=r(q.cup,6);PAL[k+'P']=r(q.tipP,6);PAL[k+'F']=r(q.fil,4)}
+/* ---------- les compagnons : un bébé animal différent avec chaque bouquet ---------- */
+const PETS={
+ pibble:{n:'un pibble',wag:[.75,11,'y'],pal:{m:['#141826','#3e465c','#7a849e','#b8c2da','#e2e8f6']},
+  build({E,sit,eyes,blush,Tb}){
+   sit({pf:u=>u[2]>.3&&Math.abs(u[0])<.42&&u[1]<.55?'AWhite':0});
+   const hc=[0,.72,.06],hr=[.29,.23,.23];
+   E('h',hc,hr,'m',{pf:u=>Math.abs(u[0])<.13&&u[2]>.55&&u[1]>-.1?'AWhite':0});
+   E('h',[0,.63,.25],[.16,.1,.11],'AWhite');
+   E('h',[0,.67,.355],[.055,.035,.03],'ANose',{zb:.02,nf:1,t:.1});
+   E('h',[0,.53,.32],[.045,.055,.02],'APink',{zb:.01,rot:[.5,0,0],nf:1,t:.15});
+   for(const s of[-1,1])E('h',[s*.25,.86,.02],[.1,.05,.075],'m',{rot:[.3,0,s*-.7],t:-.08});
+   eyes(hc,hr,.4,.22,.038);blush(hc,hr,.62,-.1);
+   Tb('t',[[0,.12,-.22],[0,.2,-.33],[.02,.32,-.4]],.03,.012,'m');
+  },tp:[0,.12,-.22]},
+ caneton:{n:'un caneton',wag:[.5,14,'z'],hop:3.4,pal:{m:['#3a2800','#a07a00','#f0c010','#ffe470','#fff8cc']},
+  build({E,eyes,blush,shadow}){
+   E('b',[0,.28,-.03],[.26,.25,.31],'m');
+   for(const s of[-1,1]){E('b',[s*.25,.31,-.05],[.05,.12,.19],'m',{rot:[.35,0,s*.25],t:-.1});E('b',[s*.1,.015,.17],[.075,.014,.085],'AOrange',{nf:1})}
+   shadow(.4,.4);
+   E('t',[0,.37,-.33],[.055,.05,.08],'m',{rot:[-.7,0,0]});
+   const hc=[0,.69,.07],hr=[.21,.2,.2];E('h',hc,hr,'m');
+   E('h',[0,.64,.27],[.1,.028,.085],'AOrange',{nf:1,t:.1});
+   E('h',[0,.9,.04],[.025,.06,.025],'m',{rot:[-.4,0,.2]});E('h',[.03,.89,.02],[.02,.05,.02],'m',{rot:[-.4,0,-.4]});
+   eyes(hc,hr,.5,.2,.034);blush(hc,hr,.7,-.12);
+  },tp:[0,.33,-.27]},
+ hippo:{n:'un bébé hippo',wag:[.5,6,'y'],pal:{m:['#24162a','#5e4668','#9c7aa8','#d0b0dc','#f0dcf6'],s:['#3e2230','#9a6078','#e0a0bc','#ffd6e6']},
+  build({E,eyes,shadow,Tb,onS}){
+   E('b',[0,.32,-.03],[.34,.29,.32],'m');
+   for(const s of[-1,1])for(const z of[.15,-.18])E('b',[s*.19,.07,z],[.09,.08,.09],'m');
+   shadow(.45,.42);
+   const hc=[0,.71,.04],hr=[.24,.2,.2],sc=[0,.6,.2],sr=[.23,.15,.15];E('h',hc,hr,'m');E('h',sc,sr,'s');
+   for(const s of[-1,1]){
+    E('h',onS(sc,sr,[s*.35,.75,.6]),[.026,.016,.012],'ANose',{zb:.02,nf:1,rot:[-.8,0,0]});
+    E('h',onS(sc,sr,[s*.85,.05,.6]),[.05,.03,.015],'ABlush',{zb:.015,nf:1,t:.15,rot:[0,s*.8,0]});
+    E('h',[s*.15,.88,-.02],[.045,.05,.03],'m');E('h',[s*.15,.88,.005],[.025,.03,.01],'APink',{zb:.01,nf:1});
+   }
+   eyes(hc,hr,.42,.55,.032);
+   Tb('t',[[0,.25,-.33],[0,.2,-.4]],.025,.015,'m');
+  },tp:[0,.25,-.33]},
+ koala:{n:'un bébé koala',pal:{m:['#16161c','#44444e','#8a8a98','#c4c4d2','#ececf6']},
+  build({E,sit,eyes,blush}){
+   sit({pf:u=>u[2]>.4&&Math.abs(u[0])<.35&&u[1]<.5?'AWhite':0});
+   const hc=[0,.73,.04],hr=[.27,.22,.21];E('h',hc,hr,'m');
+   for(const s of[-1,1]){E('h',[s*.28,.86,-.02],[.13,.13,.05],'m',{rot:[0,s*-.4,0],t:.05});E('h',[s*.27,.86,.0],[.085,.085,.03],'AWhite',{rot:[0,s*-.4,0],zb:.01,t:.15})}
+   E('h',[0,.67,.23],[.065,.095,.055],'ANose',{nf:1,t:.15,zb:.01});
+   eyes(hc,hr,.5,.18,.03);blush(hc,hr,.66,-.15);
+  }},
+ renard:{n:'un renardeau',wag:[.45,5,'y'],pal:{m:['#2e0a00','#a03808','#f06a1a','#ffa860','#ffd8b0']},
+  build({E,sit,eyes,blush,Tb,Cn}){
+   sit({pf:u=>u[2]>.35&&Math.abs(u[0])<.4&&u[1]<.55?'AWhite':0,fm:'AK'});
+   const hc=[0,.72,.05],hr=[.24,.2,.2];
+   E('h',hc,hr,'m',{pf:u=>u[1]<-.15&&u[2]>.25?'AWhite':0});
+   E('h',[0,.64,.23],[.1,.075,.13],'AWhite');E('h',[0,.655,.355],[.035,.025,.02],'ANose',{zb:.02,nf:1,t:.1});
+   for(const s of[-1,1])Cn('h',[s*.13,.86,0],[s*.45,1,.05],.26,.09,.035,'m',{inP:'APink',tipP:'AK',tipT:.68});
+   eyes(hc,hr,.42,.2,.033);blush(hc,hr,.66,-.05);
+   Tb('t',[[0,.1,-.24],[.16,.12,-.38],[.3,.2,-.42],[.4,.33,-.36]],.065,.07,'m',{pf:t=>t>.78?'AWhite':0});
+  },tp:[0,.1,-.24]},
+ lapin:{n:'un lapereau',wag:[.35,8,'z'],hop:4.2,pal:{m:['#3a2e26','#9c8a7a','#dccdbe','#f6ece2','#fffaf4']},
+  build({E,eyes,blush,shadow}){
+   E('b',[0,.26,-.02],[.27,.25,.29],'m');
+   for(const s of[-1,1]){E('b',[s*.17,.05,.08],[.075,.045,.17],'m');E('b',[s*.09,.05,.2],[.055,.05,.07],'m')}
+   shadow(.4,.4);
+   const hc=[0,.62,.08],hr=[.22,.2,.19];E('h',hc,hr,'m');
+   for(const s of[-1,1]){E('h',[s*.08,.97,-.02],[.06,.22,.032],'m',{rot:[-.12,0,s*-.18]});E('h',[s*.083,.96,.008],[.033,.16,.01],'APink',{rot:[-.12,0,s*-.18],zb:.01,nf:1,t:.1})}
+   E('h',[0,.6,.27],[.03,.02,.015],'APink',{zb:.02,nf:1,t:.1});
+   eyes(hc,hr,.48,.15,.034);blush(hc,hr,.68,-.15);
+   E('t',[0,.22,-.3],[.08,.08,.07],'AWhite',{t:.1});
+  },hp:[0,.45,.05],tp:[0,.22,-.27]},
+ agneau:{n:'un agneau',wag:[.6,12,'y'],pal:{f:['#120e14','#36303c','#645c6c','#948aa0','#c2b8cc']},
+  build({E,eyes,blush,shadow,Tb}){
+   const wool=u=>.14*Math.sin(u[0]*17+1)*Math.sin(u[1]*15)*Math.sin(u[2]*19+2);
+   E('b',[0,.36,-.02],[.29,.25,.28],'AWhite',{t:wool,d:1.1});
+   for(const s of[-1,1])for(const z of[.13,-.15])Tb('b',[[s*.14,.2,z],[s*.14,0,z+.01]],.04,.035,'f');
+   shadow(.4,.38);
+   const hc=[0,.7,.1],hr=[.15,.18,.16];E('h',hc,hr,'f',{t:.1});
+   E('h',[0,.83,.04],[.17,.09,.15],'AWhite',{t:wool});
+   for(const s of[-1,1])E('h',[s*.18,.74,.04],[.1,.032,.05],'f',{rot:[0,0,s*-.35],t:.1});
+   E('h',[0,.6,.24],[.03,.02,.015],'APink',{zb:.02,nf:1,t:.1});
+   eyes(hc,hr,.5,.12,.03);blush(hc,hr,.7,-.25);
+   E('t',[0,.36,-.3],[.05,.07,.05],'AWhite',{t:wool});
+  },hp:[0,.55,.04],tp:[0,.36,-.28]},
+ manchot:{n:'un bébé manchot',sway:.09,pal:{m:['#1a1a24','#4a4a5a','#8a8a9c','#c2c2d2','#e6e6f0'],k:['#0e0e16','#262836','#444858','#6a6e82','#9094aa']},
+  build({E,eyes,blush,shadow}){
+   E('b',[0,.32,-.01],[.25,.32,.24],'m',{t:u=>.06*Math.sin(u[1]*20)*Math.sin(u[0]*14)});
+   for(const s of[-1,1]){E('b',[s*.25,.36,0],[.04,.15,.08],'m',{rot:[0,0,s*.4],t:-.05});E('b',[s*.08,.015,.13],[.06,.015,.06],'AK',{nf:1})}
+   shadow(.36,.32);
+   const hc=[0,.76,.04],hr=[.2,.19,.19];
+   E('h',hc,hr,'k',{pf:u=>u[2]>.3&&Math.abs(u[1]+.05)<.5&&Math.abs(u[0])<.8?'AWhite':0});
+   E('h',[0,.7,.235],[.03,.02,.05],'AK',{zb:.01,nf:1,t:.2});
+   eyes(hc,hr,.42,.12,.03);blush(hc,hr,.62,-.15);
+  },hp:[0,.6,.02]},
+ panda:{n:'un bébé panda',pal:{},
+  build({E,sit,eyes,blush,onS}){
+   sit({m:'AWhite',lm:'AK'});
+   for(const s of[-1,1])E('b',[s*.17,.34,.15],[.075,.15,.075],'AK',{rot:[.5,0,s*.35]});
+   const hc=[0,.74,.04],hr=[.27,.23,.22];E('h',hc,hr,'AWhite');
+   for(const s of[-1,1]){E('h',[s*.2,.93,-.03],[.085,.08,.05],'AK');E('h',onS(hc,hr,[s*.42,.16,1]),[.075,.05,.025],'AK',{rot:[0,0,s*.55],zb:.008,nf:1})}
+   E('h',onS(hc,hr,[0,-.25,1]),[.05,.035,.03],'AK',{zb:.02,t:.1});
+   eyes(hc,hr,.42,.16,.028,.03);blush(hc,hr,.7,-.2);
+   E('t',[0,.2,-.27],[.05,.05,.04],'AWhite');
+  }},
+ chaton:{n:'un chaton tigré',wag:[.25,3,'y'],pal:{m:['#2e1200','#9a5008','#e88c2a','#ffc070','#ffe8c0']},
+  build({E,sit,eyes,blush,Tb,Cn,P}){
+   sit({t:(u,p)=>-.28*Math.max(0,Math.sin(p[1]*40+p[0]*6))**4,pf:u=>u[2]>.4&&Math.abs(u[0])<.35&&u[1]<.45?'AWhite':0});
+   const hc=[0,.72,.05],hr=[.26,.21,.21];
+   E('h',hc,hr,'m',{t:(u,p)=>u[1]>.3?-.28*Math.max(0,Math.sin(p[0]*45))**4:0});
+   E('h',[0,.64,.22],[.1,.065,.06],'AWhite');E('h',[0,.68,.275],[.028,.018,.015],'APink',{zb:.02,nf:1,t:.1});
+   for(const s of[-1,1]){Cn('h',[s*.15,.86,0],[s*.5,1,0],.15,.09,.03,'m',{inP:'APink'});
+    for(const k of[-1,1])for(const x of[.19,.25])P('h',[s*x,.64+k*.022,.24],[0,0,1],'AWhite',.4,'-',.03)}
+   eyes(hc,hr,.42,.18,.036);blush(hc,hr,.66,-.1);
+   Tb('t',[[.1,.06,-.22],[.3,.05,-.1],[.36,.06,.08],[.3,.12,.18]],.035,.03,'m');
+  },tp:[.1,.06,-.22]},
+ phoque:{n:'un bébé phoque',wag:[.4,5,'z'],pal:{m:['#262c38','#8e9aac','#dfe6f0','#f6f9fc','#ffffff']},
+  build({E,eyes,blush,shadow}){
+   E('b',[0,.25,-.06],[.28,.24,.34],'m');shadow(.42,.46);
+   for(const s of[-1,1]){E('b',[s*.26,.08,.12],[.1,.025,.06],'m',{rot:[0,s*-.5,s*-.3]});E('t',[s*.07,.08,-.44],[.08,.025,.1],'m',{rot:[0,s*.5,0]})}
+   const hc=[0,.58,.13],hr=[.22,.2,.2];E('h',hc,hr,'m');
+   E('h',[0,.52,.3],[.1,.07,.06],'m');E('h',[0,.55,.355],[.03,.02,.015],'ANose',{zb:.02,nf:1,t:.1});
+   eyes(hc,hr,.42,.12,.045);blush(hc,hr,.66,-.2);
+  },hp:[0,.42,.08],tp:[0,.1,-.38]},
+ loutre:{n:'un loutron',wag:[.3,4,'y'],pal:{m:['#1a0c04','#4e2c12','#8a5830','#c08e5e','#e6c49c'],l:['#4a3828','#a8906e','#e4cfb0','#fff2dc']},
+  build({E,eyes,blush,shadow,Tb,P}){
+   E('b',[0,.33,-.02],[.24,.3,.22],'m',{pf:u=>u[2]>.4&&u[1]>-.2&&Math.abs(u[0])<.45?'l':0});
+   for(const s of[-1,1]){E('b',[s*.12,.03,.1],[.06,.03,.11],'m');E('b',[s*.055,.4,.2],[.045,.06,.04],'m',{rot:[.6,0,0]})}
+   for(const[x,y]of[[0,.44],[-.02,.455],[.02,.455],[0,.425]])P('b',[x,y,.27],[0,0,1],'heart',.5,'♥',.05);
+   shadow(.36,.4);
+   Tb('t',[[0,.06,-.18],[0,.03,-.35],[.05,.02,-.5]],.06,.02,'m');
+   const hc=[0,.74,.04],hr=[.21,.18,.18];E('h',hc,hr,'m');
+   E('h',[0,.67,.18],[.13,.08,.09],'l');E('h',[0,.7,.265],[.04,.025,.02],'ANose',{zb:.02,nf:1,t:.1});
+   for(const s of[-1,1])E('h',[s*.17,.86,-.01],[.04,.035,.025],'m');
+   eyes(hc,hr,.48,.25,.03);blush(hc,hr,.7,-.1);
+  },hp:[0,.58,.02],tp:[0,.06,-.18]},
+ cochon:{n:'un porcelet',wag:[.6,9,'z'],pal:{m:['#4a1a28','#b8587a','#f08eae','#ffc0d4','#ffe6ee'],s:['#5a2034','#d0708e','#ffa6c0','#ffd6e2']},
+  build({E,sit,eyes,blush,Tb,Cn}){
+   sit({br:[.3,.27,.27]});
+   const hc=[0,.71,.05],hr=[.26,.22,.22];E('h',hc,hr,'m');
+   E('h',[0,.64,.27],[.085,.065,.04],'s');
+   for(const s of[-1,1]){E('h',[s*.032,.64,.31],[.014,.022,.008],'s',{t:-.55,zb:.02,nf:1});Cn('h',[s*.15,.88,0],[s*.6,.5,.6],.16,.085,.025,'m',{inP:'s'})}
+   eyes(hc,hr,.42,.22,.032);blush(hc,hr,.7,-.08);
+   const hx=[];for(let i=0;i<=12;i++){const a=i/12*TAU*1.4;hx.push([.035*Math.cos(a),.22+.04*Math.sin(a),-.27-.05*i/12])}
+   Tb('t',hx,.014,.012,'m');
+  },tp:[0,.22,-.26]},
+ elephant:{n:'un éléphanteau',wag:[.5,7,'y'],pal:{m:['#141a24','#3e4a5c','#7a889e','#b4c0d4','#dce4f2']},
+  build({E,eyes,blush,shadow,Tb}){
+   E('b',[0,.36,-.04],[.32,.28,.32],'m');
+   for(const s of[-1,1])for(const z of[.14,-.2])Tb('b',[[s*.17,.2,z],[s*.17,0,z]],.08,.085,'m');
+   shadow(.45,.42);
+   const hc=[0,.74,.08],hr=[.24,.22,.21];E('h',hc,hr,'m');
+   for(const s of[-1,1]){E('h',[s*.3,.74,-.02],[.17,.2,.03],'m',{rot:[0,s*-.5,0],t:.05});E('h',[s*.29,.74,.0],[.12,.14,.012],'APink',{rot:[0,s*-.5,0],zb:.01,nf:1})}
+   Tb('h',[[0,.66,.26],[0,.55,.33],[0,.45,.35],[0,.4,.4],[0,.43,.46]],.06,.035,'m');
+   eyes(hc,hr,.45,.25,.028);blush(hc,hr,.7,0);
+   Tb('t',[[0,.3,-.36],[0,.2,-.42]],.015,.01,'m');
+  },tp:[0,.3,-.36]}
+};
+Object.assign(PAL,{AEye:['#0a0612','#1a1226','#2e2440'],AGlint:['#ffffff'],AShadow:['#0c0810','#151019'],ANose:['#0c080e','#2a2030','#4e4058','#7a6a86'],
+ APink:['#7a2a48','#d0567f','#ff8fb0','#ffc4d6'],ABlush:['#c23a78','#ff6fa8','#ffa6cc'],AOrange:['#5a2004','#c45a0a','#ff9a2a','#ffd08a'],
+ AWhite:ramp(['#3a3640','#a8a2b0','#e8e4ee','#ffffff'],10),AK:['#100c14','#2a2430','#4a4252','#6e6478','#968ca2']});
+for(const k in PETS)for(const p in PETS[k].pal)PAL['A'+k+p]=ramp(PETS[k].pal[p],10);
+Object.assign(PAL,{Kgrass:ramp(['#06241a','#145a40','#2f9a6e','#7fe0b0','#c8fbe2'],8),Kcake:ramp(['#3a0a20','#a03a64','#f07aa4','#ffc2d8'],8),
+ Kwall:ramp(['#3a1424','#b0587a','#ffa0c0','#ffe0ec'],8),Kroof:ramp(['#2a0008','#9a0a20','#f01e3c','#ff7a88'],8),Kroof2:ramp(['#22000a','#80081c','#d01834','#ff5a6c'],8),
+ Kwood:ramp(['#2a1408','#7a4a22','#c08850','#f0c890'],6),Kwater:ramp(['#041828','#0e4a6a','#2a9ac8','#90e4ff'],8),Kblos:ramp(['#3a0a24','#c0407a','#ff8ab8','#ffd4e6'],8),
+ Kyel:['#5a4400','#d0a000','#ffe050','#fff4b0'],Kfood:ramp(['#3a1a08','#a0602a','#e8a860','#ffe0b0'],6)});
 const PN=Object.keys(PAL),PID={},PO=[],PLEN=[],COLORS=[];
 PN.forEach((k,i)=>{PID[k]=i;PO.push(COLORS.length);PLEN.push(PAL[k].length);COLORS.push(...PAL[k])});
 const RAMP='.,:;=+*#%@',GLY='01<>/\\{}[]#$%&*+=?;:~^!';
-const CH=[' ',...RAMP,'♥','o','@','*','·','+',"'",'`','|',...GLY];
+const CH=[' ',...RAMP,'♥','o','@','*','·','+',"'",'`','|','-','_','•','ω',...GLY];
 const CI={};CH.forEach((c,i)=>{if(!(c in CI))CI[c]=i});
 const col=(p,i)=>PO[PID[p]]+Math.min(PLEN[PID[p]]-1,i);
 
@@ -218,7 +405,7 @@ function onCone(xo,y,lift){const rad=coneR(y)+lift,ph=clamp(xo/rad,-1.4,1.4),s=M
 
 let FL=[];
 /* ---------- un bouquet par jour ---------- */
-const DAYS=[...document.querySelectorAll('#days li')].map(li=>({k:li.dataset.k,n:li.dataset.n,l:li.dataset.l,f:li.textContent.trim()}));
+const DAYS=[...document.querySelectorAll('#days li')].map(li=>({k:li.dataset.k,n:li.dataset.n,l:li.dataset.l,a:li.dataset.a,f:li.textContent.trim()}));
 const [sy,sm,sd]=document.body.dataset.start.split('-').map(Number);
 const dayDate=i=>new Date(sy,sm-1,sd+i);
 const now0=new Date(),today=new Date(now0.getFullYear(),now0.getMonth(),now0.getDate());
@@ -460,6 +647,95 @@ function genDynamic(){
       DY.push(r*Math.cos(a),yy,r*Math.sin(a),0,1,0,'holo',.7-k*.15,c,.1,1)})}
 }
 
+/* ---------- compagnon : construction en nuage de points, puis animation par morceaux (corps, tête, yeux, queue) ---------- */
+const rX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]},rY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]},rZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1]};
+const mm=(A,B)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]);return r};
+const mv=(A,v)=>[A[0]*v[0]+A[1]*v[1]+A[2]*v[2],A[3]*v[0]+A[4]*v[1]+A[5]*v[2],A[6]*v[0]+A[7]*v[1]+A[8]*v[2]];
+const PETPOS=[-.6,-.66,.3],PETSC=.6,PETYAW=.22;
+function buildPet(key,kk){
+  const pe=PETS[key],sv=seed;seed=97+key.length*131;
+  const G={b:new PB(3000),h:new PB(3000),t:new PB(600),e:new PB(200),c:new PB(60),j:new PB(60)},D=2250*kk*kk*PETSC*PETSC,sq=Math.sqrt(D),fur=.07;
+  const pal=s=>PAL['A'+key+s]?'A'+key+s:s;
+  const P=(g,p,nn,pl,tone,ch,zb)=>G[g].push(p[0],p[1],p[2],nn[0],nn[1],nn[2],pal(pl),tone,ch||0,zb||0,0,0);
+  const E=(g,c,r,pl,o={})=>{
+    const R=o.rot?mm(rY(o.rot[1]),mm(rX(o.rot[0]),rZ(o.rot[2]))):null,[a,b,e]=r,area=4*PI*(((a*b)**1.6+(a*e)**1.6+(b*e)**1.6)/3)**.625,N=Math.max(o.min||10,Math.round(area*D*(o.d||1)));
+    for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rd=Math.sqrt(Math.max(0,1-y*y)),th=i*2.399963,u=[rd*Math.cos(th),y,rd*Math.sin(th)];
+      let q=[u[0]*a,u[1]*b,u[2]*e],nn=norm([u[0]/a,u[1]/b,u[2]/e]);if(R){q=mv(R,q);nn=mv(R,nn)}
+      const p=[c[0]+q[0],c[1]+q[1],c[2]+q[2]];
+      P(g,p,nn,(o.pf&&o.pf(u,p))||pl,(typeof o.t==='function'?o.t(u,p):o.t||0)+(o.nf?0:(rnd()-.5)*fur),o.ch,o.zb)}
+  };
+  const Tb=(g,pts,r0,r1,pl,o={})=>{
+    const seg=[];let L=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]);seg.push(l);L+=l}
+    const nl=Math.max(4,Math.round(L*sq*1.3)),nc=Math.max(6,Math.round(TAU*(r0+r1)/2*sq*1.4));
+    for(let i=0;i<=nl;i++){let s=i/nl*L,j=0;while(j<seg.length-1&&s>seg[j]){s-=seg[j];j++}
+      const f=Math.min(1,s/seg[j]),A=pts[j],B=pts[j+1],p=[lerp(A[0],B[0],f),lerp(A[1],B[1],f),lerp(A[2],B[2],f)],[U,V]=basis(norm([B[0]-A[0],B[1]-A[1],B[2]-A[2]])),t=i/nl,r=lerp(r0,r1,t);
+      for(let k=0;k<nc;k++){const ph=k/nc*TAU,c=Math.cos(ph),sn=Math.sin(ph),nn=[U[0]*c+V[0]*sn,U[1]*c+V[1]*sn,U[2]*c+V[2]*sn];
+        P(g,[p[0]+nn[0]*r,p[1]+nn[1]*r,p[2]+nn[2]*r],nn,(o.pf&&o.pf(t))||pl,(o.t||0)+(rnd()-.5)*fur,0,o.zb)}}
+  };
+  /* oreille pointue : cône aplati, intérieur rose et bout foncé en option */
+  const Cn=(g,b,dir,len,rad,thk,pl,o={})=>{
+    const ax=norm(dir),fw=[0,0,1],d=fw[0]*ax[0]+fw[1]*ax[1]+fw[2]*ax[2],V=norm([fw[0]-d*ax[0],fw[1]-d*ax[1],fw[2]-d*ax[2]]),U=cross(V,ax);
+    const nl=Math.max(5,Math.round(len*sq*1.4)),nc=Math.max(8,Math.round(TAU*rad*sq*1.2));
+    for(let i=0;i<=nl;i++){const t=i/nl,r=rad*(1-t)**.9,h=thk*(1-t)**.9;
+      for(let k=0;k<nc;k++){const ph=k/nc*TAU,c=Math.cos(ph),sn=Math.sin(ph),nn=norm([U[0]*c/rad+V[0]*sn/thk+ax[0]*.3,U[1]*c/rad+V[1]*sn/thk+ax[1]*.3,U[2]*c/rad+V[2]*sn/thk+ax[2]*.3]);
+        const p=[b[0]+ax[0]*len*t+U[0]*c*r+V[0]*sn*h,b[1]+ax[1]*len*t+U[1]*c*r+V[1]*sn*h,b[2]+ax[2]*len*t+U[2]*c*r+V[2]*sn*h];
+        const pp=o.tipP&&t>o.tipT?o.tipP:o.inP&&sn>.35&&Math.abs(c)<.6&&t<.8?o.inP:pl;
+        P(g,p,nn,pp,(pp===o.inP?.1:0)+(rnd()-.5)*fur,0,pp===o.inP?.01:0)}}
+  };
+  const onS=(c,r,d)=>{d=norm(d);const k=1/Math.hypot(d[0]/r[0],d[1]/r[1],d[2]/r[2]);return[c[0]+d[0]*k,c[1]+d[1]*k,c[2]+d[2]*k]};
+  let HD=null;
+  const eyes=(hc,hr,dx,dy,er,gz)=>{HD=[hc,hr];for(const s of[-1,1]){const S=onS(hc,hr,[s*dx,dy,1]),n=norm([S[0]-hc[0],S[1]-hc[1],S[2]-hc[2]]);
+    E('e',S,[er,er*1.15,er*.6],'AEye',{zb:gz||.02,ch:'@',nf:1,t:-.2,min:6});
+    P('e',[S[0]-er*.35+n[0]*er*.7,S[1]+er*.45+n[1]*er*.7,S[2]+n[2]*er*.7],n,'AGlint',.9,'•',.06);
+    for(const k of[-.6,.6])P('c',[S[0]+k*er,S[1],S[2]+n[2]*.01],n,'AK',.5,'-',.05);
+    P('j',[S[0],S[1]+er*.2,S[2]+n[2]*.01],n,'AK',.6,'^',.05)}};
+  const blush=(hc,hr,dx,dy)=>{for(const s of[-1,1])E('h',onS(hc,hr,[s*dx,dy,1]),[.045,.028,.015],'ABlush',{zb:.015,nf:1,t:.15,min:5})};
+  const shadow=(rx,rz)=>{const N=Math.round(PI*rx*rz*D*.5);for(let i=0;i<N;i++){const r=Math.sqrt((i+.5)/N),a=i*2.399963;P('b',[r*rx*Math.cos(a),.004,r*rz*Math.sin(a)],[0,1,0],'AShadow',-.2,'.',-.05)}};
+  const sit=(o={})=>{const m=o.m||'m';
+    E('b',o.bc||[0,.3,0],o.br||[.29,.28,.26],m,{pf:o.pf,t:o.t});
+    for(const s of[-1,1]){E('b',[s*.19,.12,-.02],[.11,.1,.15],o.lm||m,{t:o.t});E('b',[s*.11,.05,.19],[.075,.055,.095],o.fm||o.lm||m)}
+    shadow(.42,.38)};
+  pe.build({E,Tb,Cn,P,onS,eyes,blush,shadow,sit});
+  /* le petit nœud rouge sur la tête */
+  if(HD&&!pe.noBow){const B0=onS(HD[0],HD[1],pe.bow||[.6,.8,.35]),c=Math.cos(.5),sn=Math.sin(.5);
+    for(const k of[-1,1])E('h',[B0[0]+k*.05*c,B0[1]+k*.05*sn,B0[2]],[.055,.034,.02],'Kroof',{rot:[0,0,.5+k*.25],zb:.025,nf:1,t:.12,min:12});
+    E('h',B0,[.024,.024,.022],'Kroof',{zb:.04,nf:1,t:.3,min:8})}
+  const hp=pe.hp||[0,.52,.02],tp=pe.tp||[0,0,0],sub=(B,o)=>{for(let i=0;i<B.n;i++){B.d[i*12]-=o[0];B.d[i*12+1]-=o[1];B.d[i*12+2]-=o[2]}};
+  sub(G.h,hp);sub(G.e,hp);sub(G.c,hp);sub(G.j,hp);sub(G.t,tp);
+  /* tête un peu plus grosse : ça fait plus bébé */
+  for(const B of[G.h,G.e,G.c,G.j])for(let i=0;i<B.n*12;i+=12){B.d[i]*=1.16;B.d[i+1]*=1.16;B.d[i+2]*=1.16}
+  seed=sv;return{key,G,hp,tp};
+}
+const pcache={};
+function petFor(i,kk){const key=DAYS[i].a;if(!key||!PETS[key])return null;const c=key+'_'+kk;return pcache[c]||(pcache[c]=buildPet(key,kk))}
+let PETH=-9,PSX=0,PSY=0,PSR=0;
+/* dessine un bébé : Rb = orientation du corps, base = position au sol, s = échelle ; o.hp = temps depuis la dernière caresse, o.walk, o.eat, o.hit */
+function drawPetAt(Pt,t,Rb,base,s,o){
+  const cf=PETS[Pt.key],ph=o.ph||0,hp=o.hp==null?-1:o.hp,happy=hp>=0&&hp<1.6,k=s/PETSC;
+  let hop=0;
+  if(o.walk)hop=.05*k*Math.abs(Math.sin(t*9+ph))*o.walk;
+  else if(!o.eat){const he=cf.hop||6.5,q=((t-3.4+ph)%he+he)%he;if(!RM&&t>3.4&&q<.42)hop=.045*k*Math.sin(PI*q/.42)}
+  if(happy&&hp<1.2)hop=Math.max(hop,.07*k*Math.sin(PI*(hp%.4)/.4));
+  const R0=mm(Rb,rZ((cf.sway||.03)*Math.sin(t*1.7+ph)+(o.walk?.07*o.walk*Math.sin(t*9+ph):0))),b=[base[0],base[1]+hop,base[2]];
+  project(Pt.G.b,{m:R0,s:s*(1+.012*Math.sin(t*2.4+ph)),t:b});
+  const roll=.13*Math.sin(t*.8+ph)+(happy?.22*Math.sin(hp*7)*(1-hp/1.6):0),nod=o.eat?.45+.2*Math.sin(t*11+ph):.07*Math.sin(t*1.3+ph);
+  const Rh=mm(R0,mm(rZ(roll),mm(rY((o.eat?.05:.18)*Math.sin(t*.43+ph)),rX(nod)))),hw=mv(R0,Pt.hp),Mh={m:Rh,s,t:[b[0]+hw[0]*s,b[1]+hw[1]*s,b[2]+hw[2]*s]};
+  project(Pt.G.h,Mh);
+  const bp=(t+ph+Pt.key.length*.7)%(cf.blink||4.3);
+  project(happy||o.eat?Pt.G.j:!RM&&bp<.14?Pt.G.c:Pt.G.e,Mh);
+  if(Pt.G.t.n){const w=cf.wag||[.3,4,'y'],a=w[0]*Math.sin(t*w[1]+ph)*(happy||o.eat?1.8:1),Rt=mm(R0,w[2]==='y'?rY(a):w[2]==='z'?rZ(a):rX(a)),tw=mv(R0,Pt.tp);
+    project(Pt.G.t,{m:Rt,s,t:[b[0]+tw[0]*s,b[1]+tw[1]*s,b[2]+tw[2]*s]})}
+  if(o.hit){const c=mv(R0,[0,.45,0]),x=b[0]+c[0]*s,y=b[1]+c[1]*s,z=b[2]+c[2]*s,ca=Math.cos(ang),sa=Math.sin(ang),ct=Math.cos(tilt),st=Math.sin(tilt);
+    const xr=x*ca-z*sa,zr=x*sa+z*ca,yp=y-PIV,yt=yp*ct-zr*st,zt=yp*st+zr*ct,f=DIST/(DIST-zt);o.hit.sx=cx+xr*f*S;o.hit.sy=cy-yt*f*S;o.hit.sr=.42*s*f*S+14}
+}
+function drawPet(Pt,t,main){
+  if(!Pt)return;
+  const pop=RM?1:backE((t-2.3)/.7);if(pop<=.01){if(main)PSR=0;return}
+  const h=main?{}:null;
+  drawPetAt(Pt,t,mm(rY(ang),rY(PETYAW+.12*Math.sin(t*.31))),mv(rY(ang),PETPOS),PETSC*pop,{hp:main?t-PETH:-1,hit:h});
+  if(main){PSX=h.sx;PSY=h.sy;PSR=h.sr}
+}
+
 /* ---------- écran ---------- */
 let W,H,DPR,cw,ch,cols,rows,S,cx,cy,FONT,zb,chr,clr,cb,cL,prev,scr,buckets,bl,blc;
 let T=0,last=0,ang=.4,tilt=.3,spin=.38,spinOn=true,glitch=null,nextGlitch=5;
@@ -469,13 +745,13 @@ const hearts=[],petals=[],stars=[],rain=[],burstP=[],rings=[];
 function layout(){
   W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  ch=Math.round(clamp(Math.min(W,H)/82,7,12))+boost;
+  ch=Math.round(clamp(Math.min(W,H)/(parkOpen?118:82),parkOpen?5:7,12))+boost;
   FONT=`${ch}px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace`;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.font=FONT;cw=ctx.measureText('0').width||ch*.6;
   cols=Math.ceil(W/cw);rows=Math.ceil(H/ch);
   resetAtlas();
   let ax,ay,aw,ah;
-  if(W>H*1.05){ax=W*.38;ay=10;aw=W*.62;ah=H-20}else{ax=0;ay=H*.31;aw=W;ah=H*.69-68}
+  if(W>H*1.05){ax=W*.38;ay=10;aw=W*.62;ah=H-78}else{ax=0;ay=H*.31;aw=W;ah=H*.69-68}
   S=Math.min(ah/1.95,aw/1.8);cx=ax+aw/2;cy=ay+(ah-1.9*S)/2+1.02*S;
   const nk=Math.round(clamp(S/ch/30,.6,1.8)*4)/4;
   if(nk!==K||!ST){K=nk;buildStatic()}
@@ -488,17 +764,18 @@ function layout(){
 
 function plot(c,r,z,ch_,colr){if(c<0||r<0||c>=cols||r>=rows)return;const k=r*cols+c;if(z<=zb[k])return;zb[k]=z;chr[k]=CI[ch_];clr[k]=colr}
 /* contours : sur le bord d'une forme, un caractère qui suit le trait (- _ | / \) et une teinte plus vive */
-let pm=null,isFl=null;
-function edgePass(){
+let pm=null,isFl=null,isPet=null;
+function edgePass(FL_){
   const RN=RAMP.length,thr=.16,IX=1/cw,IY=1/ch,cH=CI['-'],cU=CI['_'],cV=CI['|'],cS=CI['/'],cB=CI['\\'],N=cols*rows;
-  if(!isFl){isFl=new Uint8Array(COLORS.length+1);for(const k in SP)for(const x of['','B','E','P','S','C'])if(PID[k+x]!==undefined)isFl[PO[PID[k+x]]]=1}
-  if(!pm||pm.length<N)pm=new Uint8Array(N);
+  if(!isFl){isFl=new Uint8Array(COLORS.length+1);for(const k in SP)for(const x of['','B','E','P','S','C'])if(PID[k+x]!==undefined)isFl[PO[PID[k+x]]]=1;for(const k in PAL)if(/^[AK]/.test(k)&&!/^(AEye|AGlint|AShadow|ANose|ABlush|Kgrass|Kwater)$/.test(k))isFl[PO[PID[k]]]=1}
+  if(!isPet){isPet=new Uint8Array(COLORS.length+1);for(const k in PAL)if(/^A[a-z]/.test(k))isPet[PO[PID[k]]]=1}
+  FL_=FL_||isFl;if(!pm||pm.length<N)pm=new Uint8Array(N);
   /* présence, trous bouchés : une case vide entourée de matière compte comme pleine */
   for(let k=0;k<N;k++)pm[k]=chr[k]&&zb[k]>-1e6?1:0;
   for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){const k=r*cols+c;if(pm[k])continue;
     if(pm[k-1]+pm[k+1]+pm[k-cols]+pm[k+cols]>=3)pm[k]=2}
   for(let r=1;r<rows-1;r++)for(let c=1;c<cols-1;c++){
-    const k=r*cols+c,ci=chr[k];if(!ci||ci>RN||pm[k]!==1||!isFl[cb[k]])continue;const z=zb[k]-thr;
+    const k=r*cols+c,ci=chr[k];if(!ci||ci>RN||pm[k]!==1||!FL_[cb[k]])continue;const z=zb[k]-thr;
     const t=pm[k-cols]&&(pm[k-cols]===2||zb[k-cols]>z)?1:0,bo=pm[k+cols]&&(pm[k+cols]===2||zb[k+cols]>z)?1:0,
           l=pm[k-1]&&(pm[k-1]===2||zb[k-1]>z)?1:0,rt=pm[k+1]&&(pm[k+1]===2||zb[k+1]>z)?1:0;
     if(t+bo+l+rt>=4)continue;
@@ -567,7 +844,7 @@ function update(dt){
   for(const[x,y,,ph,c]of hearts)plot(((x+.015*Math.sin(T*1.2+ph))*cols|0),y*rows|0,-5e7,'♥',col('heart',c));
   for(const[x,y,,ph,c]of petals)plot(((x+.04*Math.sin(T*.9+ph))*cols|0),y*rows|0,-5e7,",'`."[(T*2.2+ph*3|0)%4],col(DAY.k,3+c));
   /* le bouquet */
-  project(ST);project(DY);edgePass();
+  project(ST);project(DY);drawPet(petFor(day,K),T,true);edgePass();
   for(const p of burstP)plot(p.x/cw|0,p.y/ch|0,1e8,p.c,p.k);
   /* décodage : un caractère qui apparaît passe d'abord par des glyphes au hasard */
   const intro=T<6,N=cols*rows;
@@ -620,30 +897,37 @@ function frame(now){
   const raw=last?(now-last)/1000:0,dt=Math.min(.05,raw);last=now;T+=dt;
   if(!document.hidden&&raw<.5){ema=ema*.95+raw*.05;if(T>3&&ema>.045&&boost<4&&T-lastAdj>2.5){boost++;lastAdj=T;ema=0;layout()}}
   if(galOpen){galTick(now);requestAnimationFrame(frame);return}
+  if(parkOpen){updatePark(dt);draw();requestAnimationFrame(frame);return}
   update(dt);draw();if(!RM)requestAnimationFrame(frame);
 }
 
 /* ---------- interactions ---------- */
 let drag=false,down=null;
-cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,a:ang,t:tilt};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,a:ang,t:tilt,cx:CAM.x,cz:CAM.z};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(parkOpen){const p=pkHit(e.clientX,e.clientY);if(p){petting={p,t:0};cuddle(p)}}});
 cv.addEventListener('pointermove',e=>{
   if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+  if(petting){const p=petting.p,n=performance.now();if(Math.hypot(e.clientX-p.h.sx,e.clientY-p.h.sy)<p.h.sr*1.3&&n-petting.t>140){petting.t=n;cuddle(p,true);burstP.push({x:e.clientX,y:e.clientY-10,vx:rand(-20,20),vy:-rand(30,70),l:0,m:1,c:'♥',k:col('heart',3)})}return}
   if(!drag&&Math.hypot(dx,dy)>6)drag=true;
-  if(drag){ang=down.a+dx*.008;tilt=clamp(down.t+dy*.004,.05,.75);if(RM){update(0);draw()}}
+  if(drag&&parkOpen){pkPan(dx,dy);return}
+  if(drag){ang=down.a+dx*.008;tilt=clamp(down.t+dy*.004,parkOpen?.3:.05,parkOpen?1.05:.75);if(RM){update(0);draw()}}
 });
 const end=e=>{
+  if(parkOpen){if(down&&!drag&&!petting){const g=groundAt(e.clientX,e.clientY);if(g&&Math.abs(g[0])<PW-.1&&Math.abs(g[1])<PD-.1){dropFood(g[0],g[1],0);burstP.push({x:e.clientX,y:e.clientY,vx:0,vy:-40,l:0,m:.8,c:'+',k:col('heart',3)})}}petting=null;down=null;drag=false;return}
   if(down&&!drag&&!RM){
     const x=e.clientX,y=e.clientY;
+    if(PSR&&Math.hypot(x-PSX,y-PSY)<PSR){PETH=T;for(let i=0;i<16;i++){const a=rand(-PI*.9,-PI*.1),v=rand(.4,1.4)*S;burstP.push({x:PSX,y:PSY-PSR*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,m:rand(1,1.8),c:'♥',k:col('heart',Math.random()*4|0)})}}
     for(let i=0;i<22;i++){const a=rand(0,TAU),v=rand(.5,2.2)*S;burstP.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-S*.6,l:0,m:rand(.9,1.8),c:'♥*+·'[Math.random()*4|0],k:col('heart',Math.random()*4|0)})}
     rings.push({x,y,t:0});
   }
   down=null;drag=false;
 };
-cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{down=null;drag=false});
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{down=null;drag=false;petting=null});
 const nextMsg=()=>{mi=(mi+1)%MSGS.length;mt0=T;if(RM)typer()};
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('button'))return;
   if(galOpen){if(e.key==='Escape')closeGal();return}
+  if(parkOpen){if(e.key==='Escape')closePark();return}
   if(e.key===' '){spinOn=!spinOn;e.preventDefault()}
   else if(e.key==='+'||e.key==='=')spin=Math.min(3,spin*1.25);
   else if(e.key==='-')spin=Math.max(.05,spin/1.25);
@@ -661,21 +945,23 @@ function paintDay(){
   document.getElementById('sp').innerHTML='';
   const sp=document.getElementById('sp'),it=document.createElement('i');sp.textContent=DAY.n+' · ';it.textContent=DAY.l;sp.append(it);
   document.getElementById('fact').textContent=DAY.f;
+  document.getElementById('pet').textContent=DAY.a&&PETS[DAY.a]?'♥ et pour l\'accompagner : '+PETS[DAY.a].n+' (touche-le)':'';
   [...nav.children].forEach((b,i)=>{b.disabled=i>unlocked;b.setAttribute('aria-current',i===day?'true':'false');
     b.title=i>unlocked?'À découvrir le '+fmt(dayDate(i)):DAYS[i].n;b.setAttribute('aria-label','Jour '+(i+1)+(i>unlocked?', à découvrir le '+fmt(dayDate(i)):', '+DAYS[i].n))});
   const cur=nav.children[day];if(cur)nav.scrollLeft=Math.max(0,cur.offsetLeft-nav.clientWidth/2+cur.offsetWidth/2);
 }
 function setDay(i){
-  day=i;paintDay();placeFlowers();buildStatic();
+  day=i;paintDay();placeFlowers();buildStatic();PETH=-9;
   T=RM?14:0;prev.fill(0);burstP.length=0;rings.length=0;msgEl.classList.toggle('on',RM);
   if(RM){update(0);draw()}
 }
 nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)setDay(+b.dataset.i)});
 document.getElementById('replay').addEventListener('click',()=>{
+  PETH=-9;
   T=RM?14:0;mi=0;mt0=3.6;prev.fill(0);burstP.length=0;rings.length=0;msgEl.classList.toggle('on',RM);
   if(RM){update(0);draw()}
 });
-addEventListener('resize',()=>{layout();if(RM&&!galOpen){update(0);draw()}if(galOpen){megaCv.width=0;if(RM)renderThumb(-1,megaCv,0)}if(galOpen)[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');c.width=0;if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
+addEventListener('resize',()=>{layout();if(parkOpen)return;if(RM&&!galOpen){update(0);draw()}if(galOpen){megaCv.width=0;if(RM)renderThumb(-1,megaCv,0)}if(galOpen)[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');c.width=0;if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
 
 /* ---------- galerie : tous les bouquets ensemble ---------- */
 const gal=document.getElementById('gal'),gGrid=document.getElementById('galGrid');
@@ -740,7 +1026,7 @@ function renderThumb(i,el,time){
   }else{
     const kk=Math.round(clamp(S/ch/30,.5,1.25)*4)/4,sc=sceneFor(i,kk);
     FL=sc.FL;ST=sc.ST;BABY=sc.BABY;ORB=sc.ORB;day=i;DAY=DAYS[i];K=kk;ang=time*.35+i*.45;tilt=.3;
-    genDynamic();project(ST);project(DY);
+    genDynamic();project(ST);project(DY);drawPet(petFor(i,kk),T,false);
   }
   edgePass();
   const c2=el.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.fillStyle='#07040a';c2.fillRect(0,0,el.width,el.height);
@@ -784,6 +1070,200 @@ document.getElementById('galBtn').addEventListener('click',openGal);
 document.getElementById('galClose').addEventListener('click',closeGal);
 gGrid.addEventListener('click',e=>{const b=e.target.closest('.card');if(b&&!b.disabled){closeGal();setDay(+b.dataset.i)}});
 
+/* ---------- le parc-garderie : une grande pelouse où les bébés débloqués se baladent et jouent ---------- */
+const GY=-.3,PW=2.7,PD=2.1,PKS=.45,PKA=.28;
+const PKOBS=[{x:0,z:-1.5,r:.62},{x:-1.95,z:-1.35,r:.28},{x:2.05,z:-1.3,r:.28},{x:-2.15,z:.25,r:.28},{x:-1.6,z:1.05,r:.52},{x:1.6,z:1.0,r:.48},{x:1.45,z:-.45,r:.55},{x:-.85,z:-.4,r:.22},{x:.65,z:-.85,r:.35}];
+let mainBoost=0,parkOpen=false,PKP=[],FOOD=[],petting=null,pkDec=null,pkFood=null,pkDens=0,tipT=0,pkFollow=null;
+const CAM={x:0,z:.3};
+const pkTip=document.getElementById('pkTip'),pkChips=document.getElementById('pkChips');
+function buildPark(dens){
+  const sv=seed;seed=777;const B=new PB(90000),sq=Math.sqrt(dens);
+  const P=(p,n,pl,tone,ch,zb)=>B.push(p[0],p[1],p[2],n[0],n[1],n[2],pl,tone||0,ch||0,zb||0,0,0);
+  const E=(c,r,pl,o={})=>{
+    const R=o.rot?mm(rY(o.rot[1]),mm(rX(o.rot[0]),rZ(o.rot[2]))):null,[a,b,e]=r,area=4*PI*(((a*b)**1.6+(a*e)**1.6+(b*e)**1.6)/3)**.625,N=Math.max(8,Math.round(area*dens*(o.d||1)));
+    for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rd=Math.sqrt(Math.max(0,1-y*y)),th=i*2.399963,u=[rd*Math.cos(th),y,rd*Math.sin(th)];
+      if(o.top&&u[1]<-.2)continue;
+      let q=[u[0]*a,u[1]*b,u[2]*e],n=norm([u[0]/a,u[1]/b,u[2]/e]);if(R){q=mv(R,q);n=mv(R,n)}
+      const p=[c[0]+q[0],c[1]+q[1],c[2]+q[2]];P(p,n,(o.pf&&o.pf(u,p))||pl,(o.t||0)+(rnd()-.5)*.06,o.ch,o.zb)}};
+  const quad=(o,u,v,pl,q={})=>{const nu=Math.max(2,Math.ceil(Math.hypot(...u)*sq*1.15)),nv=Math.max(2,Math.ceil(Math.hypot(...v)*sq*1.15)),n=norm(cross(u,v));
+    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const a=i/nu,b=j/nv;if(q.tri&&a+b>1)continue;
+      P([o[0]+u[0]*a+v[0]*b,o[1]+u[1]*a+v[1]*b,o[2]+u[2]*a+v[2]*b],n,(q.pf&&q.pf(a,b))||pl,(q.t||0)+(rnd()-.5)*.05,q.ch,q.zb)}};
+  const box=(c,h,pl,q={})=>{const[x,y,z]=c,[a,b,e]=h;
+    quad([x-a,y+b,z+e],[2*a,0,0],[0,0,-2*e],pl,q);quad([x-a,y-b,z+e],[2*a,0,0],[0,2*b,0],pl,q);quad([x+a,y-b,z-e],[-2*a,0,0],[0,2*b,0],pl,q);
+    quad([x+a,y-b,z+e],[0,0,-2*e],[0,2*b,0],pl,q);quad([x-a,y-b,z-e],[0,0,2*e],[0,2*b,0],pl,q)};
+  const free=(x,z,m)=>PKOBS.every(o=>Math.hypot(x-o.x,z-o.z)>o.r+m);
+  /* la pelouse : des brins clairsemés */
+  const GR=",.'`",N=Math.round(4*PW*PD*dens*.26);
+  for(let i=0;i<N;i++){const x=(rnd()*2-1)*PW,z=(rnd()*2-1)*PD;P([x,GY,z],[0,1,0],'Kgrass',-.3+(rnd()-.5)*.3,GR[rnd()*4|0])}
+  /* le chemin de pierres, du portail à la maison */
+  for(let k=0;k<11;k++){const z=PD-.15-k*.3,x=.08*Math.sin(k*1.3);E([x,GY+.005,z],[.09,.008,.06],k%2?'Kcake':'AWhite',{t:-.15,top:1})}
+  /* la barrière blanche tout autour, avec une arche de cœurs au portail */
+  const post=(x,z,hrt)=>{box([x,GY+.06,z],[.016,.06,.016],'AWhite',{t:-.12});if(hrt)P([x,GY+.14,z],[0,.6,.6],'Kroof',.35,'♥',.03)};
+  let k=0;
+  for(let x=-PW;x<=PW+1e-6;x+=.22,k++){post(x,-PD,k%3===0);if(Math.abs(x)>.38)post(x,PD,k%3===0)}
+  for(let z=-PD+.22;z<PD-1e-6;z+=.22,k++){post(-PW,z,k%3===0);post(PW,z,k%3===0)}
+  const rail=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[2]-a[2]),m=Math.ceil(L*sq*1.2);for(const y of[GY+.045,GY+.095])for(let j=0;j<=m;j++){const t=j/m;P([lerp(a[0],b[0],t),y,lerp(a[2],b[2],t)],[0,.3,1],'AWhite',-.15)}};
+  rail([-PW,0,-PD],[PW,0,-PD]);rail([-PW,0,-PD],[-PW,0,PD]);rail([PW,0,-PD],[PW,0,PD]);rail([-PW,0,PD],[-.38,0,PD]);rail([.38,0,PD],[PW,0,PD]);
+  for(let j=0;j<=16;j++){const a=PI*j/16;P([.38*Math.cos(a),GY+.12+.38*Math.sin(a),PD],[0,0,1],j%2?'Kblos':'Kroof',.4,'♥',.04)}
+  for(const s of[-1,1])box([s*.38,GY+.08,PD],[.025,.08,.025],'AWhite',{t:-.05});
+  /* la maison de la garderie : rose à pois, toit rouge, gros nœud */
+  {const x=0,z=-1.5,a=.5,h=.3,d=.32;
+   box([x,GY+h,z],[a,h,d],'Kwall',{pf:(u,v)=>((u*14|0)+(v*8|0))%2===0&&Math.abs(u*14%1-.5)<.22&&Math.abs(v*8%1-.5)<.22?'AWhite':0});
+   quad([x-.08,GY,z+d+.003],[.16,0,0],[0,.3,0],'Kwood',{zb:.01});P([x+.05,GY+.15,z+d+.01],[0,0,1],'Kyel',.5,'o',.02);
+   for(const s of[-1,1])E([x+s*.3,GY+.38,z+d+.002],[.075,.075,.008],'Kyel',{zb:.01,t:.25});
+   const ry=GY+2*h,rh=.28,ov=.06;
+   quad([x-a-ov,ry,z+d+ov],[2*(a+ov),0,0],[0,rh,-(d+ov)],'Kroof',{pf:(u,v)=>(v*5|0)%2?0:'Kroof2'});
+   quad([x+a+ov,ry,z-d-ov],[-2*(a+ov),0,0],[0,rh,d+ov],'Kroof');
+   quad([x+a,ry,z+d],[0,0,-2*d],[0,rh,-d],'Kwall',{tri:1});quad([x-a,ry,z-d],[0,0,2*d],[0,rh,d],'Kwall',{tri:1});
+   const by=ry+rh*.62,bz=z+d*.42+.04;
+   for(const s of[-1,1]){E([x+s*.13,by+.02,bz],[.13,.08,.035],'Kroof',{rot:[-.75,0,s*-.3],zb:.02,t:.1});E([x+s*.07,by-.1,bz+.05],[.035,.11,.02],'Kroof',{rot:[-.5,0,s*.4],zb:.02})}
+   E([x,by,bz+.02],[.05,.05,.04],'Kroof',{zb:.05,t:.25});
+   box([x+.3,ry+rh*.7,z-.1],[.05,.1,.05],'Kcake',{t:-.05});P([x+.3,ry+rh*.7+.17,z-.1],[0,1,0],'Kroof',.5,'♥',.03)}
+  /* arbres en fleurs */
+  for(const[x,z,s]of[[-1.95,-1.35,1.1],[2.05,-1.3,1],[-2.15,.25,.9]]){E([x,GY+.15*s,z],[.045*s,.15*s,.045*s],'Kwood');
+   for(const[dx,dy,dz,r]of[[0,.42,0,.19],[.14,.35,.05,.13],[-.14,.36,-.02,.14],[.02,.35,.14,.13],[-.02,.35,-.15,.13],[0,.55,0,.12]])E([x+dx*s,GY+dy*s,z+dz*s],[r*s,r*.9*s,r*s],'Kblos',{t:.05})}
+  /* la mare, avec un nénuphar */
+  {const x=-1.6,z=1.05,rx=.45,rz=.32,M=Math.round(PI*rx*rz*dens*.8);
+   for(let i=0;i<M;i++){const r=Math.sqrt((i+.5)/M),a=i*2.399963;P([x+rx*r*Math.cos(a),GY+.004,z+rz*r*Math.sin(a)],[0,1,0],'Kwater',-.1+.15*Math.sin(a*3+r*9),(i%5)?0:'~',.004)}
+   for(let j=0;j<34;j++){const a=j/34*TAU;E([x+(rx+.03)*Math.cos(a),GY+.014,z+(rz+.03)*Math.sin(a)],[.03,.018,.025],'AWhite',{t:-.12,top:1})}
+   E([x+.1,GY+.008,z-.05],[.06,.005,.05],'Kgrass',{zb:.01,t:.15,top:1});P([x+.1,GY+.025,z-.05],[0,1,0],'Kblos',.5,'*',.02)}
+  /* le bac à sable, un seau et une pelle */
+  {const x=1.6,z=1.0,a=.36,d=.27;
+   for(const s of[-1,1]){box([x,GY+.04,z+s*d],[a+.03,.04,.025],'Kwood');box([x+s*a,GY+.04,z],[.025,.04,d],'Kwood')}
+   quad([x-a,GY+.05,z+d],[2*a,0,0],[0,0,-2*d],'Kyel',{t:-.25,ch:'.'});
+   E([x+.12,GY+.12,z-.05],[.06,.07,.06],'Kroof',{t:.05});E([x-.15,GY+.07,z+.06],[.1,.012,.03],'Kwater',{rot:[0,.6,0]})}
+  /* le toboggan */
+  {const x=1.45,z=-.45,top=GY+.42;
+   for(const[dx,dz]of[[.1,-.12],[.1,.12],[.32,-.12],[.32,.12]])box([x+dx,GY+.21,z+dz],[.018,.21,.018],'Kwood');
+   box([x+.21,top,z],[.13,.018,.14],'Kwall');
+   for(let j=1;j<6;j++)box([x+.33,GY+j*.07,z],[.012,.01,.11],'AWhite',{t:-.05});
+   quad([x+.08,top,z+.11],[-.6,-.4,0],[0,0,-.22],'Kcake',{t:.05});
+   for(const s of[-1,1])for(let j=0;j<=14;j++){const t=j/14;P([x+.08-.6*t,top-.4*t+.04,z+s*.12],[0,1,0],'Kblos',.1)}}
+  /* les cubes ABC */
+  {const x=-.85,z=-.4;box([x-.08,GY+.07,z],[.07,.07,.07],'Kroof');box([x+.08,GY+.07,z+.02],[.07,.07,.07],'Kwater');box([x,GY+.21,z+.01],[.07,.07,.07],'Kyel');
+   for(const[cx,cy,cz,l]of[[x-.08,GY+.07,z+.072,'A'],[x+.08,GY+.07,z+.092,'B'],[x,GY+.21,z+.082,'C']])P([cx,cy,cz],[0,0,1],'AWhite',.5,l==='A'?'@':l==='B'?'#':'%',.03)}
+  /* la bascule */
+  {const x=.65,z=-.85;E([x,GY+.06,z],[.05,.06,.05],'Kwood');quad([x-.4,GY+.02,z-.05],[.8,.12,0],[0,0,.1],'Kyel',{t:.05});
+   for(const s of[-1,1])box([x+s*.33,GY+.08+s*.05,z],[.012,.04,.04],'Kroof')}
+  /* des ballons et la nappe de pique-nique */
+  for(const[x,z,pl]of[[.35,.55,'Kroof'],[.55,.75,'Kwater'],[.2,.85,'Kyel'],[.8,.45,'Kblos'],[-.05,.5,'AWhite']])E([x,GY+.06,z],[.06,.06,.06],pl,{t:.1});
+  {const x=-.45,z=1.2,a0=.3,c=Math.cos(a0),s=Math.sin(a0);
+   quad([x-.25*c+.25*s,GY+.006,z-.25*s-.25*c],[.5*c,0,.5*s],[-.5*s,0,.5*c],'AWhite',{pf:(a,b)=>((a*7|0)+(b*7|0))%2?'Kroof':0,zb:.004,t:-.1});
+   E([x,GY+.03,z],[.06,.035,.06],'Kcake',{t:.1});P([x,GY+.08,z],[0,1,0],'Kroof',.5,'♥',.03)}
+  /* massifs de fleurs le long de la barrière, et quelques-unes dans l'herbe */
+  for(let j=0;j<140;j++){const e=j%4,t=rnd();let x,z;
+    if(e===0){x=(t*2-1)*(PW-.15);z=-PD+.12}else if(e===1){x=-PW+.12;z=(t*2-1)*(PD-.15)}else if(e===2){x=PW-.12;z=(t*2-1)*(PD-.15)}else{x=(rnd()*2-1)*(PW-.3);z=(rnd()*2-1)*(PD-.3)}
+    if(!free(x,z,.05)||Math.abs(x)<.25&&z>0)continue;const pl=['Kblos','AWhite','Kyel','Kblos','Kroof'][j%5];P([x,GY+.025,z],[0,1,0],pl,.4,'*',.01);if(j%3===0)P([x+.015,GY+.02,z],[0,1,0],'Kgrass',.2,'·',.01)}
+  /* nuages */
+  for(const[x,z,h]of[[-1.6,-2.4,1.1],[1.4,-2.6,1.3],[2.8,-.6,1.0],[-2.9,-.9,1.2]])
+    for(const[dx,dy,rr]of[[0,0,.16],[.17,-.03,.12],[-.17,-.03,.13],[.06,.09,.11]])E([x+dx,GY+h+dy,z],[rr,rr*.75,rr*.75],'AWhite',{t:-.1,d:.5});
+  pkFood=new PB(400);{const F=pkFood,pf=(p,n,pl,t,ch,zb)=>F.push(p[0],p[1],p[2],n[0],n[1],n[2],pl,t,ch||0,zb||0,0,0),Nf=Math.max(30,Math.round(.02*dens));
+    for(let i=0;i<Nf;i++){const y=1-2*(i+.5)/Nf,rd=Math.sqrt(1-y*y),th=i*2.399963,u=[rd*Math.cos(th),y,rd*Math.sin(th)];pf([u[0]*.045,u[1]*.016+.016,u[2]*.045],norm([u[0]/.045,u[1]/.016,u[2]/.045]),'Kfood',(rnd()-.5)*.1)}
+    pf([0,.045,0],[0,1,0],'Kroof',.5,'♥',.04)}
+  seed=sv;return B;
+}
+const theName=n=>n.replace(/^un ([aeiouéèh])/,"l'$1").replace(/^un /,'le ');
+const shortName=n=>n.replace(/^un (bébé )?/,'');
+function tip(t){pkTip.textContent=t;tipT=2.6}
+function pkFree(x,z,m){return Math.abs(x)<PW-.25&&Math.abs(z)<PD-.25&&PKOBS.every(o=>Math.hypot(x-o.x,z-o.z)>o.r+m)}
+function pkTarget(p,near){for(let k=0;k<60;k++){const x=near?p.x+rand(-1.2,1.2):(Math.random()*2-1)*(PW-.3),z=near?p.z+rand(-1.2,1.2):(Math.random()*2-1)*(PD-.3);if(pkFree(x,z,.1)){p.tx=x;p.tz=z;return}}p.tx=0;p.tz=.3}
+function parkCam(){const pt=H>W;S=pt?Math.min(W/1.6,(H-260)/1.5):Math.min(W/3.3,(H-190)/1.75);cx=W/2;cy=H*(pt?.56:.6)+(GY-PIV)*Math.cos(tilt)*S}
+function openPark(){
+  if(galOpen)closeGal();parkOpen=true;document.body.classList.add('pk');document.getElementById('park').hidden=false;
+  mainBoost=boost;boost=0;layout();tilt=.62;ang=PKA;glitch=null;burstP.length=0;rings.length=0;FOOD=[];petting=null;pkFollow=null;CAM.x=0;CAM.z=.3;
+  const pc=document.getElementById('pkCount');pc.textContent=(unlocked+1)+' bébé'+(unlocked?'s':'')+' sur '+DAYS.length+(unlocked+1<DAYS.length?' · un nouveau arrive chaque jour':' · ils sont tous là');
+  PKP=[];for(let i=0;i<=unlocked;i++){const p={i,key:DAYS[i].a,yaw:Math.random()*TAU,st:'idle',tm:Math.random()*2,hp:9,ph:Math.random()*TAU,walk:0,h:{},x:0,z:.3};
+    p.x=rand(-1.5,1.5);p.z=rand(-.6,1.3);pkTarget(p,1);p.x=p.tx;p.z=p.tz;PKP.push(p)}
+  pkChips.innerHTML=PKP.map((p,j)=>`<button type="button" data-j="${j}">${shortName(PETS[p.key].n)}</button>`).join('');
+  tip('touche un bébé pour le câliner · touche l\'herbe pour lancer une friandise · glisse pour te promener');tipT=7;
+  document.getElementById('pkClose').focus();last=0;requestAnimationFrame(frame);
+}
+function closePark(){parkOpen=false;boost=mainBoost;document.body.classList.remove('pk');document.getElementById('park').hidden=true;tilt=.3;ang=.4;burstP.length=0;FOOD=[];petting=null;layout();prev.fill(0);last=0;if(RM){update(0);draw()}else requestAnimationFrame(frame);document.getElementById('parkBtn').focus()}
+function cuddle(p,quiet){
+  if(p.food){p.food.cl=null;p.food=null}
+  if(p.st!=='happy'&&!quiet)tip('♥ '+theName(PETS[p.key].n)+' adore les câlins');
+  p.st='happy';p.hp=0;
+  for(let i=0;i<(quiet?3:12);i++){const a=rand(-PI*.92,-PI*.08),v=rand(.15,.6)*S;burstP.push({x:p.h.sx+rand(-8,8),y:p.h.sy-p.h.sr*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,m:rand(.9,1.6),c:'♥',k:col('heart',Math.random()*4|0)})}
+}
+function dropFood(x,z,delay){x=clamp(x,-PW+.3,PW-.3);z=clamp(z,-PD+.3,PD-.3);FOOD.push({x,z,y:.9+(delay||0)*1.6,vy:0,cl:null,t:0})}
+function groundAt(px,py){
+  const u=(px-cx)/S,v=(cy-py)/S,ct=Math.cos(tilt),st=Math.sin(tilt),yp=GY-PIV,den=DIST*st-v*ct;if(Math.abs(den)<1e-4)return null;
+  const zr=(DIST*yp*ct-v*DIST+v*yp*st)/den,zt=yp*st+zr*ct,f=DIST/(DIST-zt),xr=u/f,ca=Math.cos(ang),sa=Math.sin(ang);
+  return[xr*ca+zr*sa+CAM.x,-xr*sa+zr*ca+CAM.z];
+}
+function pkHit(x,y){let best=null,bd=1e9;for(const p of PKP){if(!p.h.sr)continue;const d=Math.hypot(x-p.h.sx,y-p.h.sy);if(d<p.h.sr&&d<bd){bd=d;best=p}}return best}
+function updatePark(dt){
+  parkCam();ang=PKA;tilt=clamp(tilt,.3,1.05);
+  if(pkFollow){CAM.x=lerp(CAM.x,pkFollow.x,Math.min(1,dt*3));CAM.z=lerp(CAM.z,pkFollow.z,Math.min(1,dt*3))}
+  CAM.x=clamp(CAM.x,-PW+.6,PW-.6);CAM.z=clamp(CAM.z,-PD+.4,PD-.2);
+  const kp=Math.max(.25,Math.round(S/ch/30*(PKS/PETSC)*4)/4),dn=Math.round(1.6*(S/ch)**2/100)*100;
+  if(dn!==pkDens||!pkDec){pkDens=dn;pkDec=buildPark(dn)}
+  if(tipT>0){tipT-=dt;if(tipT<=0)pkTip.textContent=''}
+  zb.fill(-1e9);chr.fill(0);
+  while(hearts.length<14)hearts.push([rand(0,1),rand(.3,1.3),rand(.03,.07),rand(0,TAU),2+(Math.random()*2|0)]);
+  for(const h of hearts){h[1]-=h[2]*dt;if(h[1]<-.05){h[0]=rand(0,1);h[1]=1.05}}
+  for(let i=burstP.length-1;i>=0;i--){const p=burstP[i];p.l+=dt;p.vx*=Math.exp(-dt*1.8);p.vy=p.vy*Math.exp(-dt*1.8)-ch*6*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l>p.m)burstP.splice(i,1)}
+  for(const[x,y,ph,sp]of stars){const tw=Math.sin(T*sp+ph);if(tw>0)plot(x*cols|0,y*rows|0,-1e8,tw>.93?'+':'·',col('star',tw>.93?2:tw>.5?1:0))}
+  for(const[x,y,,ph,c]of hearts)plot(((x+.015*Math.sin(T*1.2+ph))*cols|0),y*rows|0,-5e7,'♥',col('heart',c));
+  const I3=[1,0,0,0,1,0,0,0,1];
+  project(pkDec,{m:I3,s:1,t:[-CAM.x,0,-CAM.z]});
+  /* friandises qui tombent puis se font manger */
+  for(let i=FOOD.length-1;i>=0;i--){const f=FOOD[i];f.t+=dt;
+    if(f.y>0){f.vy-=3*dt;f.y=Math.max(0,f.y+f.vy*dt);if(f.y===0&&f.vy<-.5){f.vy=-f.vy*.3;f.y=.001}}
+    let sc=1;if(f.cl&&f.cl.st==='eat')sc=clamp(f.cl.tm/2.2,.15,1);
+    project(pkFood,{m:rY(f.t),s:sc,t:[f.x-CAM.x,GY+f.y,f.z-CAM.z]})}
+  /* les bébés */
+  for(const p of PKP){
+    p.hp+=dt;
+    if(p.st==='happy'){if(p.hp>1.6){p.st='idle';p.tm=rand(.5,2)}}
+    else if(p.st==='eat'){p.tm-=dt;if(p.tm<=0){const f=p.food;FOOD.splice(FOOD.indexOf(f),1);p.food=null;p.st='idle';p.tm=rand(1.5,3.5);p.hp=0;
+      tip('miam ! '+theName(PETS[p.key].n)+' s\'est régalé');for(let i=0;i<8;i++){const a=rand(-PI*.9,-PI*.1),v=rand(.15,.5)*S;burstP.push({x:p.h.sx,y:p.h.sy-p.h.sr*.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,m:rand(.8,1.4),c:'♥*'[i%2],k:col('heart',Math.random()*4|0)})}}}
+    else{
+      if(!p.food){let bf=null,bd=2.2;for(const f of FOOD){if(f.cl||f.y>.3)continue;const d=Math.hypot(f.x-p.x,f.z-p.z);if(d<bd){bd=d;bf=f}}if(bf){bf.cl=p;p.food=bf;p.st='walk';p.tx=bf.x;p.tz=bf.z}}
+      if(p.st==='idle'){p.tm-=dt;if(p.tm<=0){pkTarget(p,Math.random()<.7);p.st='walk'}}
+      if(p.st==='walk'){const dx=p.tx-p.x,dz=p.tz-p.z,d=Math.hypot(dx,dz);
+        if(d<(p.food?.12:.06)){if(p.food){p.st='eat';p.tm=2.2}else{p.st='idle';p.tm=rand(1.5,5)}}
+        else{let da=Math.atan2(dx,dz)-p.yaw;da=((da+PI)%TAU+TAU)%TAU-PI;p.yaw+=da*Math.min(1,dt*5);
+          const sp=(p.food?.38:.17)*(Math.abs(da)<1?1:.3);p.x+=Math.sin(p.yaw)*sp*dt;p.z+=Math.cos(p.yaw)*sp*dt}}
+    }
+    if(p.st==='eat'&&p.food){const da0=Math.atan2(p.food.x-p.x,p.food.z-p.z)-p.yaw;p.yaw+=(((da0+PI)%TAU+TAU)%TAU-PI)*Math.min(1,dt*5)}
+    p.walk=lerp(p.walk,p.st==='walk'?1:0,Math.min(1,dt*8));
+  }
+  /* ils ne se marchent pas dessus et restent dans le parc */
+  for(const p of PKP){for(const q of PKP)if(q!==p){const dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d<.3&&d>1e-4){const k=(.3-d)*.5;p.x+=dx/d*k;p.z+=dz/d*k}}
+    for(const o of PKOBS){const dx=p.x-o.x,dz=p.z-o.z,d=Math.hypot(dx,dz);if(d<o.r&&d>1e-4){p.x=o.x+dx/d*o.r;p.z=o.z+dz/d*o.r}}
+    p.x=clamp(p.x,-PW+.22,PW-.22);p.z=clamp(p.z,-PD+.22,PD-.22)}
+  for(const p of PKP){const Pt=petFor(p.i,kp);if(Pt)drawPetAt(Pt,T,rY(p.yaw),[p.x-CAM.x,GY,p.z-CAM.z],PKS,{hp:p.st==='happy'?p.hp:-1,walk:p.walk,eat:p.st==='eat',ph:p.ph,hit:p.h})}
+  /* ambiance : pétales des arbres, papillons, lucioles, reflets sur la mare */
+  pkAmb(dt);project(pkDyn,{m:I3,s:1,t:[-CAM.x,0,-CAM.z]});
+  edgePass(isPet);
+  for(const p of burstP)plot(p.x/cw|0,p.y/ch|0,1e8,p.c,p.k);
+}
+const pkDyn=new PB(1200),AMBP=[];
+function pkAmb(dt){
+  const D=pkDyn;D.n=0;const up=[0,1,0];
+  if(!AMBP.length){
+    for(let i=0;i<36;i++){const t=[[-1.95,-1.35,1.1],[2.05,-1.3,1],[-2.15,.25,.9]][i%3];AMBP.push({k:'p',tr:t,x:t[0]+rand(-.25,.25),y:rand(0,.6),z:t[1]+rand(-.25,.25),v:rand(.05,.12),ph:rand(0,TAU)})}
+    for(let i=0;i<5;i++)AMBP.push({k:'b',cx:rand(-2,2),cz:rand(-1.6,1.6),r:rand(.3,.7),w:rand(.3,.6)*(Math.random()<.5?-1:1),ph:rand(0,TAU),pl:['Kblos','Kyel','Kwater','AWhite','Kblos'][i]});
+    for(let i=0;i<40;i++)AMBP.push({k:'f',x:rand(-PW,PW),z:rand(-PD,PD),y:rand(.05,.6),ph:rand(0,TAU),sp:rand(.6,1.6)});
+    for(let i=0;i<10;i++){const a=rand(0,TAU),r=Math.sqrt(Math.random());AMBP.push({k:'g',x:-1.6+.42*r*Math.cos(a),z:1.05+.3*r*Math.sin(a),ph:rand(0,TAU),sp:rand(1,2.5)})}
+  }
+  for(const a of AMBP){
+    if(a.k==='p'){a.y-=a.v*dt;a.x+=Math.sin(T*1.3+a.ph)*.08*dt;a.z+=Math.cos(T+a.ph)*.05*dt+.03*dt;
+      if(a.y<0){a.x=a.tr[0]+rand(-.25,.25);a.z=a.tr[1]+rand(-.25,.25);a.y=rand(.35,.6)*a.tr[2]}
+      D.push(a.x,GY+Math.max(.004,a.y),a.z,0,1,0,'Kblos',.4,",'`."[(T*3+a.ph*3|0)%4],.01,1,0)}
+    else if(a.k==='b'){const t=T*a.w+a.ph,x=a.cx+a.r*Math.cos(t),z=a.cz+a.r*Math.sin(t*1.3),y=.25+.08*Math.sin(T*2.3+a.ph),fl=Math.sin(T*18+a.ph)>0,dx=.025;
+      D.push(x-dx,GY+y,z,0,0,1,a.pl,.5,fl?'>':'-',.02,1,0);D.push(x+dx,GY+y,z,0,0,1,a.pl,.5,fl?'<':'-',.02,1,0);D.push(x,GY+y,z,0,0,1,'AK',.6,'·',.03,1,0)}
+    else if(a.k==='f'){const b=Math.sin(T*a.sp+a.ph);if(b<.3)continue;D.push(a.x+.05*Math.sin(T*.7+a.ph),GY+a.y+.04*Math.sin(T*.9+a.ph),a.z,0,1,0,'Kyel',.2+.5*b,b>.85?'+':'·',.02,1,0)}
+    else{const b=Math.sin(T*a.sp+a.ph);if(b>.6)D.push(a.x,GY+.01,a.z,0,1,0,'AWhite',.4+.5*b,b>.9?'*':'+',.02,1,0)}
+  }
+}
+/* glisser pour se promener dans le parc */
+function pkPan(dx,dy){pkFollow=null;const ca=Math.cos(ang),sa=Math.sin(ang),st=Math.max(.3,Math.sin(tilt)),mx=-dx/S,mz=-dy/(S*st);CAM.x=down.cx+mx*ca+mz*sa;CAM.z=down.cz-mx*sa+mz*ca}
+document.getElementById('parkBtn').addEventListener('click',openPark);
+document.getElementById('pkClose').addEventListener('click',closePark);
+pkChips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PKP[+b.dataset.j];pkFollow=p;tip('voilà '+theName(PETS[p.key].n)+' ♥')});
+document.getElementById('pkFeed').addEventListener('click',()=>{PKP.forEach((p,k)=>{const a=p.yaw+rand(-.6,.6),d=rand(.2,.32);dropFood(p.x+Math.sin(a)*d,p.z+Math.cos(a)*d,k*.12)});tip('c\'est l\'heure du goûter !')});
 paintDay();placeFlowers();layout();
 if(document.fonts)document.fonts.load(`12px "JetBrains Mono"`).then(()=>{layout();if(RM){update(0);draw()}}).catch(()=>{});
 const animB=document.getElementById('anim');
