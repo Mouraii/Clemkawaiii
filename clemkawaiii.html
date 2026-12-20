@@ -17,8 +17,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 </head>
 <body data-start="2026-12-19">
 <style>
-canvas{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-canvas:active{cursor:grabbing}
+#c{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
 .crt{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.25) 2px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
 .msg{position:fixed;left:0;right:0;top:0;padding:clamp(14px,3.5vh,40px) 20px 0;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.4s ease}
 .msg.on{opacity:1}
@@ -79,13 +79,37 @@ canvas:active{cursor:grabbing}
 .ctl button{font:400 14px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--pink);background:rgba(5,3,7,.75);border:1px solid rgba(255,77,154,.45);border-radius:2px;min-height:44px;padding:0 14px;cursor:pointer}
 .ctl button:hover{background:rgba(255,77,154,.14);border-color:var(--pink);color:#fff}
 .ctl button:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+#gal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:6;background:#050307;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:clamp(16px,4vw,40px) max(16px,4vw) 40px}
+#gal[hidden]{display:none}
+#gal header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto 18px}
+#gal h2{margin:.15em 0 0;font-weight:300;font-size:clamp(28px,5vw,44px);line-height:1.05;color:var(--pink);text-shadow:0 0 16px rgba(255,45,140,.6)}
+#gal .count{color:var(--soft);font-size:14px;margin-top:.3em}
+#gal header button,.card{font:400 14px/1.3 "JetBrains Mono",ui-monospace,monospace;color:var(--pink);background:transparent;border:1px solid rgba(255,77,154,.45);border-radius:2px;cursor:pointer}
+#gal header button{min-height:44px;padding:0 14px}
+#gal header button:focus-visible,.card:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;max-width:1240px;margin:0 auto}
+.card{display:flex;flex-direction:column;align-items:stretch;padding:0;text-align:left;overflow:hidden;background:#07040a}
+.card:hover:not(:disabled){border-color:var(--pink);background:#0d0610}
+.card canvas{display:block;width:100%;height:clamp(200px,30vw,280px)}
+.card span{display:block;padding:0 10px}
+.card .t{padding-top:8px;color:#ffd6ea}
+.card .l{padding-bottom:10px;color:var(--dim);font-size:12px;font-style:italic}
+.card.lock{cursor:not-allowed;border-color:rgba(255,77,154,.18)}
+.card.lock .t{color:var(--dim)}
+.card.lock .l{font-style:normal}
 </style>
 <div class="ctl">
 <nav class="days" id="dayNav" aria-label="Bouquet du jour"></nav>
 <button id="anim" type="button" hidden>[ animer ]</button>
+<button id="galBtn" type="button">[ galerie ]</button>
 <button id="replay" type="button">[ rejouer ]</button>
 </div>
 
+<section id="gal" hidden aria-label="Tous les bouquets">
+<header><div><div class="cmd">$ ls ./bouquets</div><h2>Tous les bouquets</h2><div class="count" id="galCount"></div></div>
+<button id="galClose" type="button">[ retour ]</button></header>
+<div class="grid" id="galGrid"></div>
+</section>
 <div id="err" hidden style="position:fixed;left:12px;right:12px;bottom:70px;padding:10px 12px;background:#2a0612;border:1px solid #ff4d9a;color:#ffd6ea;font:13px/1.4 ui-monospace,monospace;z-index:9"></div>
 <script>
 addEventListener('error',e=>{const b=document.getElementById('err');if(b){b.hidden=false;b.textContent='Erreur : '+(e.message||'inconnue')+(e.lineno?' (ligne '+e.lineno+')':'')}});
@@ -514,29 +538,34 @@ function update(dt){
   }
 }
 /* atlas de glyphes : chaque caractère coloré est dessiné une fois, puis recopié (bien plus rapide que fillText, surtout sur Safari) */
-let atlas,actx,aMap,aN,aMax,aCols,gw,gh;
-function resetAtlas(){
-  gw=Math.ceil(cw*DPR)+2;gh=Math.ceil(ch*DPR*1.15)+2;aCols=Math.max(1,Math.floor(1024/gw));const ar=Math.max(1,Math.floor(1024/gh));
-  if(!atlas){atlas=document.createElement('canvas');atlas.width=1024;atlas.height=1024}
-  actx=atlas.getContext('2d');actx.setTransform(1,0,0,1,0,0);actx.clearRect(0,0,1024,1024);
-  actx.font=`${ch*DPR}px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace`;actx.textBaseline='top';
-  aMap=new Map();aN=0;aMax=aCols*ar;
+let A1,A2;
+function resetA(A,ccw,cch){
+  if(ccw){A.cw=ccw;A.ch=cch}
+  A.gw=Math.ceil(A.cw*DPR)+2;A.gh=Math.ceil(A.ch*DPR*1.15)+2;A.cols=Math.max(1,Math.floor(1024/A.gw));A.max=A.cols*Math.max(1,Math.floor(1024/A.gh));
+  const c=A.ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1024,1024);c.font=`${A.ch*DPR}px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace`;c.textBaseline='top';
+  A.map=new Map();A.n=0;
 }
-function glyph(ci,co){
-  const key=ci*8192+co;let sl=aMap.get(key);
-  if(sl===undefined){if(aN>=aMax)resetAtlas();sl=aN++;actx.fillStyle=COLORS[co];actx.fillText(CH[ci],(sl%aCols)*gw+1,((sl/aCols)|0)*gh+1);aMap.set(key,sl)}
+function makeA(ccw,cch){const A={cv:document.createElement('canvas')};A.cv.width=A.cv.height=1024;A.ctx=A.cv.getContext('2d');resetA(A,ccw,cch);return A}
+function glyphA(A,ci,co){
+  const key=ci*8192+co;let sl=A.map.get(key);
+  if(sl===undefined){if(A.n>=A.max)resetA(A);sl=A.n++;A.ctx.fillStyle=COLORS[co];A.ctx.fillText(CH[ci],(sl%A.cols)*A.gw+1,((sl/A.cols)|0)*A.gh+1);A.map.set(key,sl)}
   return sl;
+}
+function resetAtlas(){
+  A1?resetA(A1,cw,ch):A1=makeA(cw,ch);
+  const tc=Math.max(5,ch-2);A2?resetA(A2,cw*tc/ch,tc):A2=makeA(cw*tc/ch,tc);
 }
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#050307';ctx.fillRect(0,0,cv.width,cv.height);
   const N=cols*rows,g0=glitch?glitch.r0:-1,g1=glitch?glitch.r0+glitch.h:-1,gx=glitch?glitch.dx*cw:0,X=cw*DPR,Y=ch*DPR;
+  const A=A1,gw=A.gw,gh=A.gh,ac=A.cols;
   for(let k=0;k<N;k++){const ci=chr[k];if(!ci)continue;
-    const r=(k/cols)|0,c=k-r*cols,sl=glyph(ci,clr[k]);
-    ctx.drawImage(atlas,(sl%aCols)*gw,((sl/aCols)|0)*gh,gw,gh,Math.round((c*cw+(r>=g0&&r<g1?gx:0))*DPR)-1,Math.round(r*Y)-1,gw,gh)}
+    const r=(k/cols)|0,c=k-r*cols,sl=glyphA(A,ci,clr[k]);
+    ctx.drawImage(A.cv,(sl%ac)*gw,((sl/ac)|0)*gh,gw,gh,Math.round((c*cw+(r>=g0&&r<g1?gx:0))*DPR)-1,Math.round(r*Y)-1,gw,gh)}
   if(glitch){ctx.globalAlpha=.45;const cy0=PO[PID.cyan];
-    for(let r=Math.max(0,g0);r<Math.min(rows,g1);r++)for(let c=0;c<cols;c++){const k=r*cols+c;if(chr[k]&&zb[k]>-1e7&&Math.random()<.3){const sl=glyph(chr[k],cy0);
-      ctx.drawImage(atlas,(sl%aCols)*gw,((sl/aCols)|0)*gh,gw,gh,Math.round((c*cw+gx+cw*2)*DPR)-1,Math.round(r*Y)-1,gw,gh)}}
+    for(let r=Math.max(0,g0);r<Math.min(rows,g1);r++)for(let c=0;c<cols;c++){const k=r*cols+c;if(chr[k]&&zb[k]>-1e7&&Math.random()<.3){const sl=glyphA(A,chr[k],cy0);
+      ctx.drawImage(A.cv,(sl%ac)*gw,((sl/ac)|0)*gh,gw,gh,Math.round((c*cw+gx+cw*2)*DPR)-1,Math.round(r*Y)-1,gw,gh)}}
     ctx.globalAlpha=1}
   ctx.setTransform(DPR,0,0,DPR,0,0);
   /* halo néon : copie réduite puis agrandie en mode additif */
@@ -548,6 +577,7 @@ let ema=0,lastAdj=0,boost=0;
 function frame(now){
   const raw=last?(now-last)/1000:0,dt=Math.min(.05,raw);last=now;T+=dt;
   if(!document.hidden&&raw<.5){ema=ema*.95+raw*.05;if(T>3&&ema>.045&&boost<4&&T-lastAdj>2.5){boost++;lastAdj=T;ema=0;layout()}}
+  if(galOpen){galTick(now);requestAnimationFrame(frame);return}
   update(dt);draw();if(!RM)requestAnimationFrame(frame);
 }
 
@@ -571,6 +601,7 @@ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{do
 const nextMsg=()=>{mi=(mi+1)%MSGS.length;mt0=T;if(RM)typer()};
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('button'))return;
+  if(galOpen){if(e.key==='Escape')closeGal();return}
   if(e.key===' '){spinOn=!spinOn;e.preventDefault()}
   else if(e.key==='+'||e.key==='=')spin=Math.min(3,spin*1.25);
   else if(e.key==='-')spin=Math.max(.05,spin/1.25);
@@ -602,7 +633,67 @@ document.getElementById('replay').addEventListener('click',()=>{
   T=RM?14:0;mi=0;mt0=3.6;prev.fill(0);burstP.length=0;rings.length=0;msgEl.classList.toggle('on',RM);
   if(RM){update(0);draw()}
 });
-addEventListener('resize',()=>{layout();if(RM){update(0);draw()}});
+addEventListener('resize',()=>{layout();if(RM&&!galOpen){update(0);draw()}if(galOpen)[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');c.width=0;if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
+
+/* ---------- galerie : tous les bouquets ensemble ---------- */
+const gal=document.getElementById('gal'),gGrid=document.getElementById('galGrid');
+let galOpen=false,galI=0,galT0=0;const sceneCache={};let tz=null,tc=null,tl=null;
+function sceneFor(i,kk){
+  const key=i+'_'+kk;if(sceneCache[key])return sceneCache[key];
+  const sv={day,DAY,FL,ST,BABY,ORB,K};
+  day=i;DAY=DAYS[i];K=kk;placeFlowers();buildStatic();
+  const sc={FL,ST,BABY,ORB};
+  ({day,DAY,FL,ST,BABY,ORB,K}=sv);
+  return sceneCache[key]=sc;
+}
+function renderThumb(i,el,time){
+  const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
+  if(el.width!==Math.round(w*DPR)){el.width=Math.round(w*DPR);el.height=Math.round(h*DPR)}
+  const A=A2,sv={cw,ch,cols,rows,S,cx,cy,zb,chr,clr,FL,ST,BABY,ORB,DAY,day,K,T,ang,tilt};
+  cw=A.cw;ch=A.ch;cols=Math.ceil(w/cw);rows=Math.ceil(h/ch);S=Math.min(h/2.05,w/1.8);cx=w/2;cy=(h-1.95*S)/2+1.04*S;
+  const N=cols*rows;if(!tz||tz.length<N){tz=new Float32Array(N);tc=new Uint8Array(N);tl=new Uint16Array(N)}
+  zb=tz;chr=tc;clr=tl;
+  const kk=Math.round(clamp(S/ch/30,.5,1.25)*4)/4,sc=sceneFor(i,kk);
+  FL=sc.FL;ST=sc.ST;BABY=sc.BABY;ORB=sc.ORB;DAY=DAYS[i];day=i;K=kk;T=14+time;ang=time*.35+i*.45;tilt=.3;
+  genDynamic();zb.fill(-1e9,0,N);chr.fill(0,0,N);project(ST);project(DY);
+  const c2=el.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.fillStyle='#07040a';c2.fillRect(0,0,el.width,el.height);
+  const gw=A.gw,gh=A.gh,ac=A.cols,X=cw*DPR,Y=ch*DPR;
+  for(let k=0;k<N;k++){const ci=chr[k];if(!ci)continue;const r=(k/cols)|0,c=k-r*cols,sl=glyphA(A,ci,clr[k]);
+    c2.drawImage(A.cv,(sl%ac)*gw,((sl/ac)|0)*gh,gw,gh,Math.round(c*X)-1,Math.round(r*Y)-1,gw,gh)}
+  ({cw,ch,cols,rows,S,cx,cy,zb,chr,clr,FL,ST,BABY,ORB,DAY,day,K,T,ang,tilt}=sv);
+}
+function lockNoise(el,i){
+  const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;el.width=Math.round(w*DPR);el.height=Math.round(h*DPR);
+  const A=A2,c2=el.getContext('2d'),cl=Math.ceil(w/A.cw),rw=Math.ceil(h/A.ch);c2.fillStyle='#07040a';c2.fillRect(0,0,el.width,el.height);
+  let sd=i*977+13;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let r=0;r<rw;r++)for(let c=0;c<cl;c++){const dx=(c-cl/2)/(cl/2),dy=(r-rw*.45)/(rw*.4);if(dx*dx+dy*dy>1||rn()<.55)continue;
+    const sl=glyphA(A,CI[GLY[rn()*GLY.length|0]],col('rain',rn()<.15?2:1));c2.drawImage(A.cv,(sl%A.cols)*A.gw,((sl/A.cols)|0)*A.gh,A.gw,A.gh,Math.round(c*A.cw*DPR)-1,Math.round(r*A.ch*DPR)-1,A.gw,A.gh)}
+}
+function openGal(){
+  gGrid.innerHTML=DAYS.map((d,i)=>`<button type="button" class="card${i>unlocked?' lock':''}" data-i="${i}"${i>unlocked?' disabled':''}><canvas></canvas><span class="t"></span><span class="l"></span></button>`).join('');
+  [...gGrid.children].forEach((b,i)=>{const lk=i>unlocked,n=String(i+1).padStart(2,'0');
+    b.querySelector('.t').textContent=n+' · '+(lk?'verrouillé':DAYS[i].n);
+    b.querySelector('.l').textContent=lk?'à découvrir le '+fmt(dayDate(i)):DAYS[i].l;
+    b.setAttribute('aria-label','Jour '+n+', '+(lk?'à découvrir le '+fmt(dayDate(i)):DAYS[i].n))});
+  document.getElementById('galCount').textContent=`${unlocked+1} sur ${DAYS.length} débloqués`;
+  gal.hidden=false;galOpen=true;galI=0;galT0=performance.now();gal.scrollTop=0;
+  requestAnimationFrame(()=>{[...gGrid.children].forEach((b,i)=>{const c=b.querySelector('canvas');if(i>unlocked)lockNoise(c,i);else if(RM)renderThumb(i,c,0)})});
+  document.getElementById('galClose').focus();
+  if(RM)return;
+}
+function closeGal(){galOpen=false;gal.hidden=true;last=0;if(RM){update(0);draw()}document.getElementById('galBtn').focus()}
+function galTick(now){
+  const cards=[...gGrid.children].filter((b,i)=>i<=unlocked),t0=performance.now(),vh=innerHeight;if(!cards.length)return;
+  let done=0;
+  while(done<cards.length&&performance.now()-t0<9){
+    const b=cards[galI%cards.length];galI++;done++;
+    const rc=b.getBoundingClientRect();if(rc.bottom<0||rc.top>vh)continue;
+    renderThumb(+b.dataset.i,b.querySelector('canvas'),(now-galT0)/1000);
+  }
+}
+document.getElementById('galBtn').addEventListener('click',openGal);
+document.getElementById('galClose').addEventListener('click',closeGal);
+gGrid.addEventListener('click',e=>{const b=e.target.closest('.card');if(b&&!b.disabled){closeGal();setDay(+b.dataset.i)}});
 
 paintDay();placeFlowers();layout();
 if(document.fonts)document.fonts.load(`12px "JetBrains Mono"`).then(()=>{layout();if(RM){update(0);draw()}}).catch(()=>{});
