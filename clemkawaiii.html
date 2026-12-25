@@ -41,7 +41,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 <canvas id="c" aria-label="Un bouquet de lys roses en 3D dessiné en caractères"></canvas>
 <div class="crt"></div>
 <div class="msg" id="msg">
-<div class="cmd" id="cmd">$ ./bouquet --jour 01/14</div>
+<div class="cmd" id="cmd">$ ./bouquet --jour 01/16</div>
 <p id="line" aria-live="polite"></p>
 <div class="sp" id="sp"></div>
 <div class="fact" id="fact"></div>
@@ -49,8 +49,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 <small>glisse pour le faire tourner · touche pour des cœurs</small>
 </div>
 <ul id="msgs" hidden>
-<li>Même si on ne se voit pas pendant deux semaines, je t'offre quand même des fleurs.</li>
-<li>Deux semaines sans toi, c'est long. Alors en attendant, voilà des lys qui ne fanent pas.</li>
+<li>Même si on ne se voit pas avant le 3 janvier, je t'offre quand même des fleurs.</li>
+<li>Tous ces jours sans toi, c'est long. Alors en attendant, voilà des lys qui ne fanent pas.</li>
 <li>Je ne peux pas te les apporter en vrai, alors je les ai codées pour toi.</li>
 <li>Elles tiendront jusqu'à ce qu'on se revoie. Et même après.</li>
 </ul>
@@ -68,6 +68,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "JetBrains Mono",ui-mo
 <li data-k="hymenocallis" data-a="phoque" data-n="Lys araignée blanc" data-l="Hymenocallis">Son nom grec signifie « belle membrane » : six pétales fins comme des pattes d'araignée, autour d'une collerette qui relie les étamines.</li>
 <li data-k="nerine" data-a="loutre" data-n="Lys de Guernesey" data-l="Nerine sarniensis">Venu du Cap, il pousse à Guernesey depuis plus de trois siècles, peut-être après un naufrage. Ses pétales scintillent comme saupoudrés d'or.</li>
 <li data-k="auratum" data-a="cochon" data-n="Lys doré du Japon" data-l="Lilium auratum">La reine des lys : des fleurs blanches immenses, jusqu'à 30 cm, rayées d'or et piquetées de cramoisi.</li>
+<li data-k="sprekelia" data-a="hamster" data-n="Lys aztèque" data-l="Sprekelia formosissima">Le lys de Saint-Jacques, venu des collines du Mexique. Sa fleur pourpre est symétrique comme une orchidée : un pétale dressé, trois qui retombent.</li>
+<li data-k="squamigera" data-a="capybara" data-n="Lys surprise" data-l="Lycoris squamigera">Ses feuilles disparaissent au début de l'été. Puis en août, une tige nue jaillit du sol et fleurit en quatre ou cinq jours, comme par magie.</li>
 <li data-k="cardiocrinum" data-a="elephant" data-n="Lys géant de l'Himalaya" data-l="Cardiocrinum giganteum">Le plus grand de tous, jusqu'à 3,5 m. Il attend environ sept ans pour fleurir une seule fois. Gardé pour le jour des retrouvailles.</li>
 </ol>
 
@@ -182,7 +184,7 @@ const PAL={
  star:['#3a3040','#6a5a70','#bdaec4'],
  scr:['#ff9ad0'],cyan:['#23d2ff']
 };
-/* ---------- les 14 lys : forme, port et couleurs ---------- */
+/* ---------- les 16 lys : forme, port et couleurs ---------- */
 const FORMS={
  bowl:{th0:.72,curl:.75,p:2,stTh:.38,stL:.62},
  funnel:{th0:.3,curl:1.15,p:2.4,stTh:.2,stL:.75},
@@ -366,6 +368,31 @@ const PETS={
    const hx=[];for(let i=0;i<=12;i++){const a=i/12*TAU*1.4;hx.push([.035*Math.cos(a),.22+.04*Math.sin(a),-.27-.05*i/12])}
    Tb('t',hx,.014,.012,'m');
   },tp:[0,.22,-.26]},
+ hamster:{n:'un bébé hamster',wag:[.3,6,'z'],hop:5,pal:{m:['#3a1c06','#a05a20','#e09a50','#f8d0a0','#fff0dc']},
+  build({E,eyes,blush,shadow}){
+   E('b',[0,.3,0],[.31,.3,.29],'m',{pf:u=>u[2]>.35&&Math.abs(u[0])<.45&&u[1]<.45?'AWhite':0});
+   for(const s of[-1,1]){E('b',[s*.13,.03,.16],[.06,.03,.07],'APink',{nf:1,t:.1});E('b',[s*.06,.44,.25],[.04,.05,.035],'APink',{nf:1,t:.15,rot:[.5,0,0]})}
+   E('b',[0,.47,.3],[.028,.045,.018],'AK',{zb:.02,t:.35,nf:1});
+   shadow(.4,.38);
+   const hc=[0,.64,.07],hr=[.26,.21,.21];E('h',hc,hr,'m',{pf:u=>u[1]<-.2&&u[2]>.3?'AWhite':0});
+   for(const s of[-1,1]){E('h',[s*.17,.56,.15],[.11,.09,.09],'AWhite',{t:.05});E('h',[s*.17,.84,.0],[.06,.06,.025],'m');E('h',[s*.17,.84,.015],[.035,.035,.01],'APink',{zb:.01,nf:1,t:.1})}
+   E('h',[0,.62,.27],[.025,.018,.015],'APink',{zb:.02,nf:1,t:.15});
+   eyes(hc,hr,.46,.22,.036);blush(hc,hr,.72,-.1);
+   E('t',[0,.2,-.29],[.03,.03,.03],'m');
+  },tp:[0,.2,-.27]},
+ capybara:{n:'un bébé capybara',noBow:1,sway:.02,pal:{m:['#1e1008','#5a3a20','#9a6a40','#c89a6a','#e8c8a0']},
+  build({E,eyes,blush,shadow,Tb}){
+   E('b',[0,.32,-.06],[.29,.25,.36],'m',{t:u=>.05*Math.sin(u[1]*25)*Math.sin(u[2]*18)});
+   for(const s of[-1,1])for(const z of[.17,-.24])Tb('b',[[s*.16,.18,z],[s*.16,0,z]],.06,.06,'m');
+   shadow(.42,.5);
+   const hc=[0,.6,.18],hr=[.2,.18,.2];E('h',hc,hr,'m');
+   E('h',[0,.56,.34],[.16,.12,.12],'m',{t:.04});
+   E('h',[0,.6,.455],[.09,.03,.02],'ANose',{zb:.02,nf:1,t:.1});
+   for(const s of[-1,1])E('h',[s*.12,.77,.1],[.04,.035,.025],'m',{t:-.05});
+   eyes(hc,hr,.62,.42,.03);blush(hc,hr,.85,-.2);
+   /* une petite mandarine posée sur la tête, comme ils aiment */
+   E('h',[0,.84,.14],[.085,.07,.085],'AOrange',{t:.15});E('h',[.02,.915,.14],[.03,.008,.018],'Kgrass',{rot:[0,0,.4],zb:.02,nf:1,t:.2});
+  },hp:[0,.45,.1]},
  elephant:{n:'un éléphanteau',wag:[.5,7,'y'],pal:{m:['#141a24','#3e4a5c','#7a889e','#b4c0d4','#dce4f2']},
   build({E,eyes,blush,shadow,Tb}){
    E('b',[0,.36,-.04],[.32,.28,.32],'m');
@@ -992,14 +1019,14 @@ function wrapFor(){
   wrapCache={st:ST,M:{m:[1,0,0,0,1,0,0,0,1],s:1.1,t:[0,-.85,0]}};
   ({FL,ST,BABY,ORB,K}=sv);return wrapCache;
 }
-const SLOTS=(()=>{const a=[{t:0,az:0}];for(let j=0;j<5;j++)a.push({t:.62,az:j*TAU/5+.3});for(let j=0;j<8;j++)a.push({t:1.1,az:j*TAU/8});return a})();
+const SLOTS=(()=>{const a=[{t:0,az:0}];for(let j=0;j<6;j++)a.push({t:.62,az:j*TAU/6+.3});for(let j=0;j<9;j++)a.push({t:1.1,az:j*TAU/9});return a})();
 const mul3=(A,B)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]);return r};
 const Ry=a=>[Math.cos(a),0,Math.sin(a),0,1,0,-Math.sin(a),0,Math.cos(a)],Rz=a=>[Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a),0,0,0,1];
 const slotM=SLOTS.map((sl,i)=>{
   const m=mul3(Ry(sl.az),mul3(Rz(-sl.t),Ry(i*1.3))),s=.48,aL=[0,-.6,0],sp=sl.t*.2,aW=[Math.cos(sl.az)*sp,-.75+sl.t*.06,-Math.sin(sl.az)*sp];
   return{m,s,t:[aW[0]-s*(m[0]*aL[0]+m[1]*aL[1]+m[2]*aL[2]),aW[1]-s*(m[3]*aL[0]+m[4]*aL[1]+m[5]*aL[2]),aW[2]-s*(m[6]*aL[0]+m[7]*aL[1]+m[8]*aL[2])]};
 });
-/* cadrage du bouquet de bouquets, calculé une fois sur les 14 places pour que la composition ne bouge pas d'un jour à l'autre */
+/* cadrage du bouquet de bouquets, calculé une fois sur les 16 places pour que la composition ne bouge pas d'un jour à l'autre */
 let megaFitC=null;
 function megaFit(){
   if(megaFitC)return megaFitC;
